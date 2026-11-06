@@ -1,0 +1,345 @@
+<!--
+  PASTROVOICE UI REDESIGN (green pasture theme). UI/UX only, no JS changes.
+
+  HOW TO APPLY (3 small edits to your existing dashboard file):
+
+  EDIT 1. In <head>, directly AFTER your existing </style> tag, paste BLOCK A (the two tags below).
+  EDIT 2. Replace the existing <header>...</header> inside <aside id="filters"> with BLOCK B.
+  EDIT 3. (Optional) Paste BLOCK C in <head> for a logo favicon.
+
+  Everything is additive: every id, class hook and script is untouched, so all
+  functionality (map, indicators, pixel layers, water points, report chat,
+  broadcast studio, theme toggle, chart rail collapse) behaves as before.
+
+  KNOWN LIMITATIONS (honest notes):
+  - Boundary polygon colours on the map (teal, amber, blue per level) and the
+    indicator colour ramps are defined in JavaScript (LV and IND). I did not
+    touch them because you asked for no functional changes. They still work
+    on the new theme, but they are not green. Say the word and I will give
+    you a small JS-only palette patch.
+  - Fraunces is loaded from Google Fonts. If it is blocked, the wordmark falls
+    back to Georgia. Not verified against a live request while writing this.
+  - Not tested in a browser. Please check the 980px mobile breakpoint visually.
+-->
+
+<!-- ===================== BLOCK A: paste after your </style> ===================== -->
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap");
+</style>
+<style id="pv-theme">
+  /* ---------- Palette ---------- */
+  :root {
+    --pv-900: #17381f;
+    --pv-800: #1f4d2b;
+    --pv-700: #2f6b3f;
+    --pv-600: #3d8a4e;
+    --pv-500: #55a35a;
+    --pv-300: #b4d99a;
+    --pv-100: #e8f2dc;
+    --pv-sun: #e6b643;
+    --pv-radius: 14px;
+    --pv-shadow: 0 1px 2px rgba(23, 56, 31, 0.08), 0 6px 18px rgba(23, 56, 31, 0.08);
+
+    --ink: #1c2b1f;
+    --muted: #566b5a;
+    --paper: #eef3e4;
+    --surface: #fbfdf6;
+    --panel: rgba(246, 250, 238, 0.94);
+    --line: #cfdcc0;
+    --mapbg: #e4ecd8;
+    --ok: #2f7d3a;
+    --warn: #8a5a00;
+    --bad: #b3392b;
+    --pv: var(--pv-700);
+  }
+  :root[data-theme="dark"] {
+    --pv-100: #1d3324;
+    --ink: #e3eedb;
+    --muted: #9fb5a3;
+    --paper: #0e1a12;
+    --surface: #15251a;
+    --panel: rgba(18, 32, 22, 0.94);
+    --line: #2b4332;
+    --mapbg: #12201a;
+    --ok: #86cf8b;
+    --warn: #e6b643;
+    --bad: #f0907f;
+    --pv: var(--pv-500);
+    --pv-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ---------- Base ---------- */
+  body {
+    background:
+      radial-gradient(1200px 500px at 0% 0%, rgba(85, 163, 90, 0.10), transparent 60%),
+      var(--paper);
+  }
+  h2 { letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; color: var(--muted); }
+
+  /* ---------- Bottom control dock ---------- */
+  aside#filters {
+    gap: 10px;
+    padding: 10px;
+    border-top: 0;
+    background: linear-gradient(180deg, var(--paper), var(--panel));
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+  aside#filters > section {
+    flex: 0 0 240px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--pv-radius);
+    box-shadow: var(--pv-shadow);
+    padding: 14px 16px;
+  }
+  aside#filters > section h2::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: var(--pv-sun);
+    vertical-align: middle;
+  }
+
+  /* Brand card */
+  aside#filters > header,
+  aside#filters > header.pv-brand {
+    flex: 0 0 250px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: var(--pv-radius);
+    color: #f4fbea;
+    background:
+      radial-gradient(160px 90px at 100% 0%, rgba(230, 182, 67, 0.35), transparent 70%),
+      linear-gradient(145deg, var(--pv-900), var(--pv-700));
+    box-shadow: var(--pv-shadow);
+  }
+  .pv-logo { flex: 0 0 auto; width: 52px; height: 52px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25)); }
+  .pv-brand h1 {
+    margin: 0;
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .pv-brand h1 span { color: var(--pv-sun); }
+  .pv-brand p { margin: 3px 0 0; color: #cfe6bd; font-size: 12px; }
+
+  /* Segmented controls */
+  .seg, .pix-seg {
+    border-radius: 999px;
+    background: var(--paper);
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--line);
+    overflow: visible;
+  }
+  .seg button, .pix-seg button {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .seg button:hover, .pix-seg button:hover { background: var(--pv-100); }
+  .seg button[aria-pressed="true"], .pix-seg button[aria-pressed="true"] {
+    color: #fff;
+    background: linear-gradient(145deg, var(--pv-600), var(--pv-800));
+    box-shadow: 0 2px 6px rgba(23, 56, 31, 0.3);
+  }
+
+  /* Inputs */
+  select, input[type="search"], input[type="url"] {
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  select:focus, input:focus { border-color: var(--pv-500); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--pv-sun); }
+  input[type="range"] { accent-color: var(--pv-600); }
+
+  /* List */
+  #list button { border-radius: 8px; transition: background 0.15s ease; }
+  #list button:hover { background: var(--pv-100); }
+  #list button[aria-current="true"] { border-left-color: var(--pv-600); background: var(--pv-100); color: var(--pv-800); }
+  :root[data-theme="dark"] #list button[aria-current="true"] { color: var(--pv-300); }
+
+  /* Water summary */
+  .water-stat { border-radius: 12px; background: var(--paper); }
+  .water-stat strong { color: var(--pv-700); }
+  :root[data-theme="dark"] .water-stat strong { color: var(--pv-300); }
+
+  .mini {
+    border-radius: 999px;
+    border-color: var(--pv-500);
+    color: var(--pv-800);
+    background: var(--pv-100);
+    font-weight: 700;
+  }
+  .mini:hover { background: var(--pv-300); }
+  :root[data-theme="dark"] .mini { color: var(--pv-300); }
+  #deliverySec button { border-radius: 999px; }
+  .delivery-item { border-radius: 12px; background: var(--paper); }
+  .delivery-item a { color: var(--pv-700); font-weight: 700; }
+  :root[data-theme="dark"] .delivery-item a { color: var(--pv-300); }
+
+  /* ---------- Map area ---------- */
+  main { padding: 10px 0 0 10px; }
+  #mapwrap {
+    border-radius: 18px 0 0 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--pv-shadow);
+  }
+  #crumbs button {
+    background: var(--panel);
+    backdrop-filter: blur(8px);
+    border-color: var(--line);
+    box-shadow: var(--pv-shadow);
+    font-weight: 700;
+    color: var(--pv-800);
+  }
+  :root[data-theme="dark"] #crumbs button { color: var(--pv-300); }
+  #crumbs button:hover { border-color: var(--pv-500); }
+
+  #kpis { padding: 0 12px 10px 0; }
+  .kpi {
+    position: relative;
+    border-radius: var(--pv-radius);
+    border: 1px solid var(--line);
+    box-shadow: var(--pv-shadow);
+    padding-left: 16px;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--pv-500), var(--pv-sun));
+  }
+  .kpi b { font-family: "Fraunces", Georgia, serif; color: var(--pv-800); }
+  :root[data-theme="dark"] .kpi b { color: var(--pv-300); }
+
+  /* Selection card */
+  #card {
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 36px rgba(23, 56, 31, 0.28);
+  }
+  #card h3 { font-family: "Fraunces", Georgia, serif; color: var(--pv-800); }
+  :root[data-theme="dark"] #card h3 { color: var(--pv-300); }
+  #card button { border-radius: 999px; }
+  #card button.primary { background: linear-gradient(145deg, var(--pv-600), var(--pv-800)); border-color: var(--pv-700); }
+  .card-metrics div { border-radius: 10px; background: var(--pv-100); }
+  .lc-bar { border-radius: 999px; }
+
+  /* ---------- Chart rail ---------- */
+  #chartRail { background: var(--paper); border-left: 0; padding: 10px 10px 10px 0; }
+  .rail-header {
+    border: 1px solid var(--line);
+    border-radius: var(--pv-radius) var(--pv-radius) 0 0;
+    background: linear-gradient(145deg, var(--pv-900), var(--pv-700));
+    color: #f4fbea;
+  }
+  .rail-header h2 { color: #f4fbea; font-family: "Fraunces", Georgia, serif; font-size: 15px; text-transform: none; letter-spacing: 0; }
+  .rail-toggle, .theme-toggle {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #f4fbea;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .rail-toggle:hover, .theme-toggle:hover { background: rgba(255, 255, 255, 0.22); border-color: var(--pv-sun); }
+  #chartStatus {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 var(--pv-radius) var(--pv-radius);
+  }
+  #dock { padding: 10px 0 0; }
+  #dock > div { border-radius: var(--pv-radius); box-shadow: var(--pv-shadow); }
+  #chartRail.collapsed { padding-right: 0; }
+  #chartRail.collapsed .rail-header { border-radius: 14px 0 0 14px; }
+
+  /* ---------- Report assistant (AI) ---------- */
+  #reportChatToggle {
+    background: linear-gradient(135deg, var(--pv-900), var(--pv-600) 55%, var(--pv-sun));
+    background-size: 180% 180%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 14px 26px rgba(23, 56, 31, 0.4), 0 0 0 6px rgba(85, 163, 90, 0.18);
+  }
+  #reportChatToggle:hover { box-shadow: 0 18px 30px rgba(23, 56, 31, 0.45), 0 0 0 8px rgba(85, 163, 90, 0.22); }
+  #reportChat { border-radius: 18px; box-shadow: 0 18px 44px rgba(23, 56, 31, 0.28); }
+  #reportChat h3 { font-family: "Fraunces", Georgia, serif; color: var(--pv-800); }
+  :root[data-theme="dark"] #reportChat h3 { color: var(--pv-300); }
+  #reportChat .primary { background: linear-gradient(145deg, var(--pv-600), var(--pv-800)); border-color: var(--pv-700); border-radius: 999px; font-weight: 700; }
+  #reportChat .secondary { border-radius: 999px; }
+  .report-banner { border-color: rgba(61, 138, 78, 0.3); background: linear-gradient(135deg, rgba(85, 163, 90, 0.18), rgba(230, 182, 67, 0.08)); }
+  #reportMarkdown blockquote { border-left-color: var(--pv-600); background: rgba(85, 163, 90, 0.1); }
+  #reportMarkdown a { color: var(--pv-700); }
+
+  /* ---------- Pixel layer panel ---------- */
+  #pixSec, #deliverySec { border-top: 1px solid var(--line); }
+  #pixLegend, #pixRamp { border-radius: 8px; }
+
+  /* ---------- Map controls and popups ---------- */
+  .maplibregl-popup-content { border-radius: 10px; box-shadow: var(--pv-shadow); border: 1px solid var(--line); }
+  .maplibregl-ctrl-group { border-radius: 12px !important; overflow: hidden; box-shadow: var(--pv-shadow) !important; }
+
+  /* ---------- Scrollbars ---------- */
+  * { scrollbar-width: thin; scrollbar-color: var(--pv-500) transparent; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 980px) {
+    main { padding: 8px 8px 0; }
+    #mapwrap { border-radius: 16px; }
+    #chartRail { padding: 8px; }
+    aside#filters > header, aside#filters > header.pv-brand { flex-basis: 220px; }
+  }
+</style>
+
+<!-- ===================== BLOCK B: replace the existing <header> in <aside id="filters"> ===================== -->
+<header class="pv-brand">
+  <!-- Logo: a grass blade cluster (pasture) emitting sound arcs (voice), inside a rounded badge -->
+  <svg class="pv-logo" viewBox="0 0 64 64" role="img" aria-label="Pastrovoice logo" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="pvBadge" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7cc17f" />
+        <stop offset="1" stop-color="#2f6b3f" />
+      </linearGradient>
+      <linearGradient id="pvBlade" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#f4fbea" />
+        <stop offset="1" stop-color="#d6ecbf" />
+      </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#pvBadge)" />
+    <rect x="2" y="2" width="60" height="60" rx="18" fill="none" stroke="rgba(255,255,255,0.35)" />
+    <!-- sound arcs -->
+    <path d="M22 20 A14 14 0 0 1 42 20" fill="none" stroke="#e6b643" stroke-width="3" stroke-linecap="round" />
+    <path d="M16 14 A22 22 0 0 1 48 14" fill="none" stroke="#e6b643" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+    <!-- grass blades -->
+    <path d="M32 54 C30 44 28 36 32 24 C36 36 34 44 32 54 Z" fill="url(#pvBlade)" />
+    <path d="M26 54 C22 46 19 40 18 32 C25 38 28 46 26 54 Z" fill="url(#pvBlade)" opacity="0.9" />
+    <path d="M38 54 C42 46 45 40 46 32 C39 38 36 46 38 54 Z" fill="url(#pvBlade)" opacity="0.9" />
+    <path d="M20 54 C16 50 13 46 11 42 C17 44 21 48 20 54 Z" fill="url(#pvBlade)" opacity="0.7" />
+    <path d="M44 54 C48 50 51 46 53 42 C47 44 43 48 44 54 Z" fill="url(#pvBlade)" opacity="0.7" />
+  </svg>
+  <div>
+    <h1>Pastro<span>voice</span></h1>
+    <p>Climate dashboard · Marsabit</p>
+  </div>
+</header>
+
+<!-- ===================== BLOCK C (optional): favicon, paste in <head> ===================== -->
+<link
+  rel="icon"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232f6b3f'/%3E%3Cpath d='M22 20A14 14 0 0 1 42 20' fill='none' stroke='%23e6b643' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M32 54C30 44 28 36 32 24 36 36 34 44 32 54Z' fill='%23eaf6d8'/%3E%3Cpath d='M26 54C22 46 19 40 18 32 25 38 28 46 26 54Z' fill='%23eaf6d8'/%3E%3Cpath d='M38 54C42 46 45 40 46 32 39 38 36 46 38 54Z' fill='%23eaf6d8'/%3E%3C/svg%3E"
+/>
