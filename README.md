@@ -1,4 +1,4 @@
-# Terra Range
+# Pastrovoice
 
 **Earth observation and climate intelligence for rangeland resilience and anticipatory action.**
 
@@ -9,13 +9,13 @@ Pilot geography: **Marsabit County, Kenya** · Future scope: pastoral landscapes
 ![django](https://img.shields.io/badge/django-5.x-green)
 ![postgis](https://img.shields.io/badge/PostGIS-3.x-lightgrey)
 
-> Terra Range makes changing rangeland conditions visible at sub-ward resolution, links them to who may be affected, and routes verified signals to the people who can act on them. It does **not** predict conflict or livestock movement, and it never presents an unvalidated score as a probability.
+> Pastrovoice makes changing rangeland conditions visible at sub-ward resolution, links them to who may be affected, and routes verified signals to the people who can act on them. It does **not** predict conflict or livestock movement, and it never presents an unvalidated score as a probability.
 
 ---
 
 ## Table of contents
 
-1. [What Terra Range answers](#1-what-terra-range-answers)
+1. [What Pastrovoice answers](#1-what-pastrovoice-answers)
 2. [System architecture](#2-system-architecture)
 3. [Spatial framework](#3-spatial-framework)
 4. [Data sources](#4-data-sources)
@@ -34,7 +34,7 @@ Pilot geography: **Marsabit County, Kenya** · Future scope: pastoral landscapes
 
 ---
 
-## 1. What Terra Range answers
+## 1. What Pastrovoice answers
 
 | Question | Indicator family | Section |
 |---|---|---|
@@ -67,7 +67,7 @@ flowchart TB
         S5["ACLED / UCDP<br/>CEWERU / CEWARN<br/>(authorised only)"]
     end
 
-    subgraph PIPE["Python pipeline  (terrarange package)"]
+    subgraph PIPE["Python pipeline  (pastrovoice package)"]
         P1["acquire"] --> P2["validate"]
         P2 --> P3["indicators"]
         P3 --> P4["export<br/>GeoParquet + manifest.json"]
@@ -165,7 +165,7 @@ flowchart LR
 
 ## 3. Spatial framework
 
-Ward-level means hide most of what matters in a county of roughly 70,000 km². Terra Range computes everything on a **regular grid** and reports at ward level by rollup.
+Ward-level means hide most of what matters in a county of roughly 70,000 km². Pastrovoice computes everything on a **regular grid** and reports at ward level by rollup.
 
 | Property | Value |
 |---|---|
@@ -305,7 +305,7 @@ vci3_classes:        # ILLUSTRATIVE: confirm against the current NDMA bulletin m
 methodology_version: "1.0"
 ```
 
-> NDMA's drought *phase* integrates several indicators (vegetation, rainfall, production, access, utilisation). Terra Range reproduces the **vegetation indicator class** and compares it to the published phase, rather than claiming to compute the phase itself.
+> NDMA's drought *phase* integrates several indicators (vegetation, rainfall, production, access, utilisation). Pastrovoice reproduces the **vegetation indicator class** and compares it to the published phase, rather than claiming to compute the phase itself.
 
 ### 6.3 Anomalies and standardised scores
 
@@ -640,7 +640,7 @@ Last-mile design is treated as research as well as engineering.
 ```mermaid
 sequenceDiagram
     participant P as Pipeline run
-    participant API as Terra Range API
+    participant API as Pastrovoice API
     participant R as Reviewer (NDMA / county)
     participant K as KoboToolbox
     participant W as Ward Agricultural Officer
@@ -695,7 +695,7 @@ Common filters: `area_id`, `area_type`, `start_date`, `end_date`, `indicator`, `
 ## 11. Repository structure
 
 ```text
-terra-range/
+pastrovoice/
 ├── README.md
 ├── Makefile
 ├── docker-compose.yml
@@ -713,9 +713,9 @@ terra-range/
 │   ├── processed/              # GeoParquet + manifest.json per run
 │   └── demo/
 │
-├── pipeline/                   # package: terrarange
+├── pipeline/                   # package: pastrovoice
 │   ├── pyproject.toml
-│   ├── terrarange/
+│   ├── pastrovoice/
 │   │   ├── core/               # config, CRS helpers, run log, provenance
 │   │   ├── grid/               # build_grid.py, masks.py
 │   │   ├── acquire/            # gee/, ndma_bulletins.py, wpdx_osm_water.py, markets.py, kobo_pull.py
@@ -759,7 +759,7 @@ terra-range/
 
 ```bash
 # 1. Environment
-git clone https://github.com/<org>/terra-range.git && cd terra-range
+git clone https://github.com/<org>/pastrovoice.git && cd pastrovoice
 cp .env.example .env
 docker compose up -d postgis
 
@@ -771,8 +771,8 @@ pip install -e pipeline/
 make grid
 
 # 4. Acquire data (Earth Engine exports run on your side; place outputs in data/raw/)
-python -m terrarange.acquire.gee.modis_ndvi --start 2001-01-01 --end 2026-10-16
-python -m terrarange.acquire.gee.chirps    --start 1991-01-01 --end 2026-10-16
+python -m pastrovoice.acquire.gee.modis_ndvi --start 2001-01-01 --end 2026-10-16
+python -m pastrovoice.acquire.gee.chirps    --start 1991-01-01 --end 2026-10-16
 
 # 5. Validate, compute indicators, export
 make validate
@@ -860,4 +860,4 @@ Dataset disagreements are documented, not forced to match.
 
 To be defined. Data licences are independent of the code licence; see `config/sources.yaml` for per-dataset terms.
 
-**Terra Range should make it easier to see changing conditions, understand who may be affected, examine the evidence and support earlier, better-informed action, without claiming certainty that the data cannot provide.**
+**Pastrovoice should make it easier to see changing conditions, understand who may be affected, examine the evidence and support earlier, better-informed action, without claiming certainty that the data cannot provide.**
