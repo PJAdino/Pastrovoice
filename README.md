@@ -31,6 +31,12 @@ Pilot geography: **Marsabit County, Kenya** · Future scope: pastoral landscapes
 14. [Privacy, safeguards and responsible use](#14-privacy-safeguards-and-responsible-use)
 15. [Known limitations](#15-known-limitations)
 16. [Roadmap](#16-roadmap)
+17. [Plain-language project and pitch overview](#17-plain-language-project-and-pitch-overview)
+18. [GIS and remote sensing from the beginning](#18-gis-and-remote-sensing-from-the-beginning)
+19. [Project layers and how they fit together](#19-project-layers-and-how-they-fit-together)
+20. [Users and an end-to-end user journey](#20-users-and-an-end-to-end-user-journey)
+21. [How the solution could scale](#21-how-the-solution-could-scale)
+22. [Pitching notes and likely questions](#22-pitching-notes-and-likely-questions)
 
 ---
 
@@ -853,6 +859,304 @@ Dataset disagreements are documented, not forced to match.
 | 6 | Alerts, Kobo integration, recipient and consent records | Observation-to-action path with audit trail |
 | 7 | Restricted conflict-context pipeline and access controls | Separate, permissioned context layer |
 | 8 | Pilot evaluation | Evaluation report and expansion roadmap |
+
+---
+
+## 17. Plain-language project and pitch overview
+
+### The problem
+
+People living and working in pastoral areas make decisions while rainfall, forage, water access, livestock condition, markets, and services change across large distances. The information that could help is often split across satellite products, bulletins, field reports, and separate agency systems. Some information arrives late, is available only at a coarse area level, or is expressed in technical terms that do not directly answer a practical question such as “which water points should we check this week?”
+
+The problem Pastrovoice is intended to address is the gap between **environmental signals** and **usable, locally checked guidance**. A map or index alone does not solve that gap. Information needs context, a review process, a suitable message, and a channel people can access.
+
+### The proposed response
+
+Pastrovoice is a proposed early-warning and communication workflow for rangeland resilience. It brings together Earth-observation products such as vegetation and rainfall data with local context such as mapped water points, population estimates, livelihood zones, market information, and field observations. The system can highlight places for attention, explain the evidence behind a signal, and support people to verify it before an advisory is approved and shared.
+
+Its first geography is Marsabit County, Kenya. The repository contains geospatial processing code, a web dashboard/API project, radio-script and audio-generation code, and delivery demonstrations. Those pieces should be described as code and prototypes in a pilot-design project: this README does not claim a field-validated operational service, measured impact, or a live end-to-end deployment.
+
+### A short pitch
+
+> Pastoral areas are large, conditions vary from place to place, and the information needed to prepare is scattered across climate data, satellite observations, reports, and local knowledge. Pastrovoice is designed to connect those signals at a useful local scale, show what is known and uncertain, and help county and ward responders verify conditions before sharing practical guidance. We are starting with a Marsabit pilot concept. The next step is to work with local partners to validate the indicators, test the review and communication workflow, and measure whether it helps people make better-timed decisions.
+
+Adapt the final sentence to the actual meeting. State a concrete request—such as funding a defined pilot, access to agreed data, a technical partnership, or help convening county users—only when that request has been set.
+
+### Pitch talking points
+
+- **Need:** Decision-makers need timely local context; communities and frontline responders need advice in understandable and usable forms.
+- **Approach:** Combine remote sensing and other data with field verification and human review. Turn an attention signal into a task or advisory only through an accountable process.
+- **Why GIS matters:** Location lets the project compare conditions across cells, wards, grazing areas, and water points rather than relying on a single county-wide average.
+- **Why remote sensing matters:** Satellite observations can provide repeated, broad-area measurements where ground observations are sparse. They complement field reports; they do not replace them.
+- **What makes the design explainable:** Show source, date, spatial resolution, valid-data coverage, method, and the components behind a derived category.
+- **What the pilot must establish:** Data quality, agreement with local evidence, user comprehension, operational usefulness, safe data handling, and workable delivery costs.
+- **What is not claimed:** The project does not predict conflict or livestock movement. An environmental indicator is not a probability of harm, a diagnosis of forage quantity, or proof that a water point works.
+
+---
+
+## 18. GIS and remote sensing from the beginning
+
+This section introduces the core terms using the Marsabit project. It is a conceptual guide; the methodology sections above define the intended calculations in more detail.
+
+### GIS: information linked to place
+
+**Geographic Information Systems (GIS)** are ways to store, compare, analyze, and display information that has a location. A GIS question might be: “Which inhabited cells are both unusually dry and far from a recently checked water point?” To answer it, the data needs locations, compatible coordinate systems, defined time periods, and clear rules for combining it.
+
+Think of a GIS as a stack of map layers. Each layer describes one kind of thing or measurement:
+
+| GIS term | Meaning | Pastrovoice example |
+|---|---|---|
+| Feature | One mapped object or area | One water point, ward, or grazing area |
+| Attribute | A property attached to a feature | Water-point status, ward name, verification date |
+| Vector | Points, lines, or polygons with boundaries | Boreholes (points), corridors (lines), wards (polygons) |
+| Raster | A grid of cells, each with a value | Rainfall, vegetation index, elevation, or travel time |
+| Coordinate reference system (CRS) | The rules for locating coordinates on Earth | EPSG:32637 for distance-based analysis; EPSG:4326 for web maps |
+| Spatial join | Connect records because their locations overlap or are near each other | Assign grid cells to wards, or water points to grazing areas |
+| Zonal statistic | Summarize raster cells inside a boundary | Calculate ward mean VCI and report how much valid area contributed |
+
+The repository uses both vector and raster data. Ward boundaries and water points are vectors; satellite imagery and climate surfaces are rasters. The project’s 5 km grid provides common analysis units so that values from different sources can be compared and then summarized to wards.
+
+### Remote sensing: observing Earth from a distance
+
+**Remote sensing (RS)** means measuring the Earth without placing a sensor at every location. Satellites detect reflected sunlight or emitted energy in different wavelength bands. Processed products turn those measurements into interpretable layers, such as vegetation indices or rainfall estimates.
+
+Remote sensing is useful in a large, sparsely monitored region because one satellite product can cover many locations repeatedly. It still has limits: clouds, sensor errors, coarse pixels, mixed land cover, and delays can affect a measurement. A satellite generally observes a physical signal; it does not directly observe “pasture quality,” “usable water,” or “household need.” Those are interpretations that need other evidence.
+
+### Example: from satellite bands to a vegetation signal
+
+Healthy green vegetation tends to reflect near-infrared light strongly and red light less strongly. A common transformation is the **Normalized Difference Vegetation Index (NDVI)**:
+
+```text
+NDVI = (near-infrared reflectance - red reflectance)
+       / (near-infrared reflectance + red reflectance)
+```
+
+NDVI is a unitless signal, often roughly between -1 and 1. In this project, MODIS MOD13Q1 provides NDVI at a nominal 250 m pixel size every 16 days. Quality flags are used to exclude invalid observations. Valid pixels are summarized into 5 km cells; the valid-pixel share is retained so users can see how much of a cell had usable imagery.
+
+NDVI is **not** a direct measurement of edible biomass, livestock carrying capacity, or water. In sparse dryland landscapes bare soil can influence the signal, which is why this project proposes masking unsuitable surfaces and validating vegetation indicators against local evidence.
+
+### Example: from current NDVI to a seasonal comparison
+
+A raw NDVI value is hard to interpret without context. The same place naturally becomes greener and browner at different times of year. The project therefore compares a current observation with a historical baseline for the same approximate point in the seasonal cycle. The **Vegetation Condition Index (VCI)** expresses where current NDVI falls between its historical low and high for that cell and season:
+
+```text
+VCI = 100 × (current NDVI - historical minimum)
+            / (historical maximum - historical minimum)
+```
+
+This is a relative condition measure: a low VCI says that observed greenness is near the lower part of that location’s historical range. It does not say why the change occurred or how much feed is available. If the baseline is flat or the image data are inadequate, the result should be unavailable, not fabricated as zero.
+
+### Resolution, scale, and the 5 km grid
+
+**Pixel size is not the same as accuracy.** MODIS NDVI is nominally 250 m. CHIRPS rainfall is about 0.05 degrees, roughly 5.5 km in this region. Putting CHIRPS into 5 km cells aligns it with the project’s analysis grid; it does not create finer rainfall information. A 5 km cell is an analysis unit, not a guarantee that every part of it has identical conditions.
+
+The grid is useful because it gives the system repeatable units for overlaying layers and summarizing results. However, grid values can vary with cell size and placement. Results should therefore be shown with their source resolution and coverage, then rolled up to wards with the within-ward range or spread visible—not as if one average describes every household or grazing area.
+
+### Combining layers responsibly
+
+Overlaying layers means comparing data in the same place and relevant time period. For example:
+
+1. Calculate vegetation condition for each cell from quality-screened NDVI.
+2. Summarize rainfall over a matching period and compare it with a historical baseline.
+3. Estimate which cells are inhabited using population and settlement information.
+4. Compare cells with mapped water-point locations and their reported or verified status.
+5. Identify areas that merit field checking, keeping each input and its data status visible.
+
+Before overlaying, check that the layers use compatible CRSs, units, timestamps, spatial resolutions, and definitions. Reprojecting changes coordinate representation; it does not improve the source measurement. Resampling a raster can change its cell layout; it does not add real observations. These distinctions are essential for honest maps.
+
+### Core terms to remember
+
+- **Observed:** A recorded measurement or report, such as a satellite-derived NDVI product or a field visit.
+- **Derived:** A calculation based on observations, such as VCI, SPI, or travel time to a mapped water point.
+- **Estimated:** A value inferred from another source or model, such as allocating ward population across cells.
+- **Reported versus verified:** A water point can be reported as working without a recent field check. Keep the two statuses separate.
+- **NoData / missing:** No usable value is available. Missing is not zero and should not be coloured as “normal.”
+- **Uncertainty and coverage:** A map should show whether a conclusion is based on complete data, partial data, or an assumption.
+- **Ground validation:** Compare a spatial indicator with independent local observations or records. Agreement is evidence to assess, not automatic proof that the model is correct.
+
+---
+
+## 19. Project layers and how they fit together
+
+The word **layer** has two meanings here. A GIS layer is one mapped dataset, such as rainfall or ward boundaries. A **system layer** is a stage in the workflow. The following system layers describe the intended journey of information through the project; they are not a claim that every connection is already deployed.
+
+| System layer | Plain-language job | Project examples | Output |
+|---|---|---|---|
+| 1. Data and observation | Gather satellite, climate, administrative, service, market, and field information | MODIS NDVI, CHIRPS rainfall, water-point records, NDMA bulletins | Dated source datasets with licences and quality notes |
+| 2. GIS processing and indicators | Put data into a common spatial framework; calculate and summarize indicators | 5 km Marsabit grid, masks, VCI, rainfall anomaly, water-access estimates | Cell and area-level measurements with completeness and provenance |
+| 3. Assessment and review | Bring evidence together into an explainable attention signal; ask a person to review it | Rule-based alerts, verification tasks, reviewer history | Reviewed case, verification request, or rejected signal |
+| 4. Advisory and communication | Turn approved facts into clear material in the selected language and channel | Pastrovoice script generation, MP3 cue sheets, radio packs, SMS/WhatsApp design | Advisory content and channel-ready artifact |
+| 5. User interface and operations | Let analysts inspect maps, manage work, and report quality and outcomes | Django/PostGIS serving design, web dashboard, delivery service | Operational view, briefings, audit and delivery records |
+
+In repository terms, the geospatial Python package is under `pipeline/terrarange/`; the web application is under `backend/` and `frontend/`; the radio script and audio components are in `pastrovoice/`; and broadcast pack/demo delivery is under `delivery/`. The separate `lastmile/` module is contract-first work for consent-based SMS and WhatsApp delivery to professional responders. Check the module READMEs for their specific scope and limitations.
+
+### One example carried through the layers
+
+Suppose a sequence of valid satellite observations suggests that vegetation in several cells is below its usual seasonal range:
+
+1. The source layer records which MODIS composites were used and which pixels failed quality checks.
+2. GIS processing summarizes valid pixels to cells, calculates VCI, and reports coverage. It can compare those cells with rainfall and mapped water information.
+3. A configured rule may put a persistent signal into a human review queue. An officer can request a field check; a field report may confirm or contradict the signal.
+4. A reviewer can approve a practical advisory based on verified information. The communication layer can prepare a script or other approved format.
+5. A dashboard, radio partner, or supported delivery channel presents the information and records what happened next.
+
+At every step, the user should be able to trace an advisory back to its source date, location, method, and review decision. A signal that lacks enough data can stop at the review stage or be marked insufficient; it should not be forced into a confident message.
+
+---
+
+## 20. Users and an end-to-end user journey
+
+### Who the solution is for
+
+| User or stakeholder | Relationship to the system | Need |
+|---|---|---|
+| County and NDMA analysts / reviewers | Primary operational users | See evidence, coverage, trends, and cases that need review |
+| Ward agricultural, livestock, or climate officers | Field users and local responders | Receive a clear verification task and report what is happening locally |
+| County Steering Group and response partners | Coordination users | Use shared, timely evidence to discuss preparedness and response |
+| Radio stations and communications partners | Delivery partners | Receive approved scripts or audio assets in usable formats |
+| Pastoralists and community representatives | Intended beneficiaries and essential design partners | Receive relevant, understandable guidance and help correct local assumptions |
+| Data stewards and system operators | Technical and governance users | Manage sources, access, quality, provenance, consent, and service continuity |
+
+The first delivery audience in the last-mile design is professional responders with explicit channel-specific consent. Community-wide messaging is not assumed to be ready; it requires co-design, local-language review, data-protection assessment, and clear feedback and opt-out routes.
+
+### User journey: from signal to action
+
+1. **A change is observed.** Satellite, rainfall, water, market, or field data is acquired with a source, date, licence, and quality information.
+2. **The change is placed in context.** GIS links it to a cell, ward, or grazing area and compares it with a relevant baseline. The display identifies observed, derived, estimated, and missing values.
+3. **A review task is raised.** A transparent rule flags a persistent condition only when its data-coverage requirements are met. The signal allocates attention; it does not decide an intervention.
+4. **A local person checks it.** A ward officer or other agreed focal point checks a water point, grazing area, or other question through a field form or another agreed method. The person can report that the signal is wrong or incomplete.
+5. **A responsible reviewer decides what can be said.** The reviewer considers the data and field evidence, approves or rejects the case, and records the reason.
+6. **An advisory is prepared and delivered.** Approved content is adapted for the intended audience, language, and channel—for example, a radio script or a responder message. Delivery is recorded where the channel supports it.
+7. **Feedback informs the next cycle.** Recipients and field users report whether the message was clear and useful, and the team records outcomes and data corrections.
+
+### What a user should experience
+
+- An officer can tell **where**, **when**, and **why** a signal was raised.
+- The map makes data gaps, source resolution, and reported-versus-verified statuses visible.
+- A field request asks a focused, answerable question and gives a clear way to respond.
+- A reviewer can change the case status and explain why.
+- A message contains concrete, checked guidance, not unexplained scores or unsupported predictions.
+- Recipients can use a suitable channel and language and can manage their consent.
+
+These are pilot design goals to validate with users, not outcomes already demonstrated at scale.
+
+---
+
+## 21. How the solution could scale
+
+The software pattern can be reused in other pastoral areas, but the scientific settings, data, partnerships, languages, and operating procedures must be adapted locally. “Scale” should mean a repeatable process that remains locally valid—not simply copying Marsabit thresholds to another county.
+
+### What can be reused
+
+- The pipeline pattern: acquire → validate → calculate → export → serve.
+- Common methods with documented settings, such as quality screening, seasonal baselines, provenance manifests, and explicit missing-data handling.
+- The separation between geospatial processing, the web/API layer, human review, and communication/delivery.
+- Reusable software and schemas for alerts, cases, field verification, audit history, and consent.
+- The GIS approach of using local grids and rolling results up to administrative or user-defined areas.
+
+### What must be localized
+
+- **Geography:** boundaries, CRS, grid placement, masks, and cross-border grazing areas.
+- **Ecology and seasonality:** baseline periods, vegetation behavior, rainfall regimes, and appropriate indicators.
+- **Livestock and water use:** locally appropriate species parameters, seasonal water availability, access constraints, and customary rules.
+- **Data:** local agencies, observation networks, licences, update frequency, missingness, and ground truth.
+- **Users and governance:** who reviews, who is authorized to act, data-sharing agreements, and safe handling of sensitive information.
+- **Communication:** language, terminology, radio partners, phone access, literacy, connectivity, and trusted feedback routes.
+- **Evaluation:** success criteria, comparison datasets, pilot duration, and the local costs of operating the service.
+
+### A practical expansion path
+
+1. **Validate the Marsabit workflow:** agree on users and decisions; document source quality; test indicators against local observations; run usability and safety reviews.
+2. **Demonstrate operational value:** measure data coverage, timeliness, verification completion, comprehension, and whether the information changes preparedness decisions. Do not use downloads or map views alone as impact measures.
+3. **Replicate with a neighbouring partner:** configure a new area and repeat data agreements, baseline checks, user research, and language review before issuing advisories.
+4. **Build a regional operating model:** establish shared technical standards and support while allowing local institutions to own thresholds, review processes, and communication.
+5. **Consider IGAD-wide use only through partnerships:** cross-border pastoral systems need agreements between relevant authorities and communities; administrative boundaries and public datasets alone are not enough.
+
+### Scaling constraints to plan for
+
+More areas mean more data agreements, storage, computation, quality assurance, language work, local verification, training, and operational support. Satellite coverage may be broad, but ground validation and trusted communication do not scale automatically. Cloud services and messaging providers may have usage limits or costs. Funding plans should therefore include people and governance as well as software and maps.
+
+---
+
+## 22. Pitching notes and likely questions
+
+### Suggested pitch structure
+
+For a short pitch, use this sequence and adjust the time to the meeting:
+
+1. **Problem:** Information about changing rangeland conditions is scattered and often hard to translate into timely local decisions.
+2. **Users:** County and ward responders need a clear view of where conditions may warrant checking; pastoralist representatives need to help shape useful communication.
+3. **Solution:** Combine Earth-observation and local data in GIS, show uncertainty, and connect signals to human verification and approved advisories.
+4. **Why this approach:** Broad-area satellite data adds repeat observations; GIS puts signals in local context; human review helps avoid treating an imperfect measurement as a fact.
+5. **Pilot and evidence:** Marsabit is the starting geography. Explain what has been coded or demonstrated, what still needs integration, and how the pilot will test validity and usefulness.
+6. **Specific ask:** State the requested decision, funding, data access, partnership, or introduction and what it will enable.
+
+### Likely questions and grounded answer notes
+
+**What problem are you solving?**
+
+The project addresses the gap between distributed environmental and local data and the timely, understandable information responders need to plan verification and preparedness. Avoid saying satellite data alone solves drought or service-access problems.
+
+**What is GIS, and why do you need it?**
+
+GIS connects measurements to places and lets the project compare layers—such as vegetation, rainfall, population estimates, and water points—within a defined area. It supports local summaries and field tasks while keeping source resolution and coverage visible.
+
+**What does remote sensing tell you?**
+
+It provides repeated measurements of physical signals, such as reflected light used to estimate vegetation greenness. These are useful indicators, but they do not directly measure forage quality, functioning water infrastructure, household need, or the cause of a change.
+
+**How accurate is it?**
+
+Accuracy has to be measured for each indicator and local use. The project proposes comparison with NDMA information, sentinel-site and field observations, and other independent records. The pitch should present validation as work the pilot must do, not a result already achieved.
+
+**Why use a 5 km grid?**
+
+It provides a consistent analysis unit for joining and summarizing layers in the Marsabit pilot. It does not make coarse inputs finer: CHIRPS rainfall is about 5.5 km, while MODIS NDVI is finer. Cell and source limitations should be visible in the product.
+
+**Does the system predict drought, conflict, or migration?**
+
+It can calculate and compare environmental indicators and support a test of whether signals provide useful lead time. No anticipatory skill should be claimed until validated out of sample. The design explicitly does not predict conflict or livestock movement.
+
+**Who makes the decision?**
+
+Configured rules can flag a signal for attention. A human reviewer decides whether to request verification and whether evidence supports an advisory. The system is intended to support decisions, not make them automatically.
+
+**How do you know a water point is usable?**
+
+Mapping or a database record is not proof of current functionality or social access. The project keeps reported and verified status separate and treats field checking, verification dates, seasonality, and access constraints as important context.
+
+**Who benefits and who uses it first?**
+
+The initial last-mile design targets professional responders such as ward officers and county coordination groups. Pastoralists are intended beneficiaries and should participate in deciding what information is useful and how it is communicated. Community-wide messaging requires additional co-design and safeguards.
+
+**Is this already operational?**
+
+The repository contains code and demonstration modules for parts of the pipeline, dashboard, audio generation, and delivery workflow. The project is still at pilot-design/prototype stage; the repository does not establish a validated, live, end-to-end service or measured field impact.
+
+**Does the IVR call real phones?**
+
+No. The delivery module documents a browser-based IVR simulation and radio-pack delivery. Live voice calling is not implemented. The separate last-mile work covers consent-based SMS/WhatsApp design and provider adapters, with live deployment dependent on real endpoints, agreements, and service configuration.
+
+**How will you protect people and sensitive information?**
+
+The design minimizes personal data, separates restricted information, uses role-based access, and requires channel-specific consent for messaging. Before a real-recipient pilot, the team must confirm data-sharing, retention, and Kenya data-protection requirements with responsible partners.
+
+**Can you scale it to other counties or countries?**
+
+The software and workflow can be reused, while boundaries, baselines, species parameters, data sources, thresholds, language, governance, and validation must be localized. Expansion should follow a validated Marsabit pilot and new agreements with each local partner.
+
+**What does success look like?**
+
+Agree measures before the pilot. Candidate measures include source-data coverage and timeliness, indicator agreement with local evidence, verification-task completion, reviewer turnaround, user comprehension, usefulness for preparedness decisions, and operating cost. Do not present these as achieved results until measured.
+
+### Presentation discipline
+
+- Separate **built**, **demonstrated**, **planned**, and **validated** claims.
+- Use one concrete Marsabit example to explain the data-to-action journey.
+- Say “signal,” “indicator,” or “area for verification” unless a forecast has passed validation.
+- Show data coverage and source resolution when presenting a map.
+- Do not turn a vulnerability or pressure category into a probability.
+- End with one specific request and a clear pilot milestone.
 
 ---
 
