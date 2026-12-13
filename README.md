@@ -761,48 +761,61 @@ pastrovoice/
 
 ## 12. Quick start
 
-> Status: design stage. The commands below describe the intended workflow and will be filled in as modules land.
+### Run the Compose services
 
-```bash
-# 1. Environment
-git clone https://github.com/<org>/pastrovoice.git && cd pastrovoice
-cp .env.example .env
-docker compose up -d postgis
+Requirements: Git and Docker Desktop (or Docker Engine) with the Compose v2 plugin.
 
-# 2. Pipeline environment (heavy geospatial dependencies live here only)
-python -m venv .venv-pipeline && source .venv-pipeline/bin/activate
-pip install -e pipeline/
+Clone the repository and create a local environment file:
 
-# 3. Build the analysis grid and masks
-make grid
-
-# 4. Acquire data (Earth Engine exports run on your side; place outputs in data/raw/)
-python -m pastrovoice.acquire.gee.modis_ndvi --start 2001-01-01 --end 2026-10-16
-python -m pastrovoice.acquire.gee.chirps    --start 1991-01-01 --end 2026-10-16
-
-# 5. Validate, compute indicators, export
-make validate
-make vci
-make climate
-make export
-
-# 6. Backend and loading
-python -m venv .venv-backend && source .venv-backend/bin/activate
-pip install -r backend/requirements.txt
-python backend/manage.py migrate
-python backend/manage.py load_run data/processed/<run_id>/manifest.json
-
-# 7. Serve
-python backend/manage.py runserver
-make briefing MONTH=2026-10
+```powershell
+git clone https://github.com/PJAdino/Pastrovoice.git
+Set-Location Pastrovoice
+Copy-Item .env.example .env
 ```
 
-Run tests:
+Edit `.env` before starting:
 
-```bash
-pytest pipeline/tests
-python backend/manage.py test
+1. Replace `POSTGRES_PASSWORD` with a local password and use the same password in `DATABASE_URL`.
+2. Replace `DJANGO_SECRET_KEY` with a generated value. For example, run `python -c "import secrets; print(secrets.token_urlsafe(48))"` and paste the result into `.env`.
+3. Keep `DEBUG=False` for the container setup. Add the host name to `ALLOWED_HOSTS` if you access Django through a different name.
+
+Do not commit `.env`; it contains local credentials. The example file is only a template.
+
+Build and start the services:
+
+```powershell
+docker compose up -d --build
+docker compose exec backend python manage.py migrate
+docker compose ps
 ```
+
+The Compose stack builds and runs the Django dashboard/API, PostGIS, TiTiler, pg_tileserv, and the Layer 4 delivery API. Open:
+
+| Service | Local address |
+|---|---|
+| Dashboard | <http://localhost:8000/> |
+| Layer 4 delivery UI/API | <http://localhost:8010/> |
+| TiTiler | <http://localhost:8081/> |
+| pg_tileserv | <http://localhost:7800/> |
+| PostgreSQL/PostGIS | `localhost:5432` |
+
+The dashboard's **Community broadcast studio** reads generated MP3/script pairs from the repository's `output/` directory. A fresh clone may have no broadcasts until Layer 3 artifacts are generated or copied there.
+
+The map's administrative boundaries are not seeded by Django migrations. Import the required county, constituency, and ward boundary data into PostGIS before expecting those layers to appear; without it, the dashboard still loads but reports missing boundary data.
+
+The analysis pipeline and the separate `lastmile/` prototype are not Compose services. Compose also builds images locally; the GitHub Actions workflow checks/builds the stack but does not publish images to a registry.
+
+To stop the services while retaining the database volume:
+
+```powershell
+docker compose down
+```
+
+`docker compose down --volumes` also deletes the local database data.
+
+### CI
+
+GitHub Actions runs Python checks and a Compose smoke test on pull requests and pushes to `main`. It validates the Compose configuration, builds and starts the services with test-only settings, runs Django checks and migrations, checks service endpoints, and then cleans up the CI containers and volume.
 
 ---
 
