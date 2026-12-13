@@ -54,6 +54,19 @@ Layer 5 dashboard's local origins on port 8000 are allowed by default; set
 `PASTROVOICE_DELIVERY_CORS_ORIGINS` to a comma-separated list if the dashboard
 runs at another origin.
 
+## Run with Docker Compose
+
+From the repository root, start the delivery service with:
+
+```powershell
+docker compose up -d --build delivery
+```
+
+Compose serves the delivery UI at `http://127.0.0.1:8010` and reads generated
+Layer 3 audio and scripts from the root `output/` directory. Open the dashboard
+at `http://localhost:8000` and select **Load broadcasts** in the Community
+broadcast studio.
+
 Generate Layer 3 artifacts into `output/` first, for example:
 
 ```powershell

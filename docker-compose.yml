@@ -5,9 +5,14 @@ services:
     image: postgis/postgis:16-3.4
     container_name: terrarange-postgis
     environment:
-      POSTGRES_DB: terrarange
-      POSTGRES_USER: terrarange
-      POSTGRES_PASSWORD: terrarange
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12      
     ports:
       - "5432:5432"
     volumes:
@@ -15,15 +20,30 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: terrarange-backend
     env_file:
       - .env
     depends_on:
-      - postgis
+      postgis:
+        condition: service_healthy
     ports:
       - "8000:8000"
     command: python manage.py runserver 0.0.0.0:8000
+
+  delivery:
+    build:
+      context: .
+      dockerfile: delivery/Dockerfile
+    container_name: terrarange-delivery
+    environment:
+      PASTROVOICE_OUTPUT_DIR: /app/output
+      PASTROVOICE_DELIVERY_CORS_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+    volumes:
+      - ./output:/app/output:ro
+    ports:
+      - "8010:8010"
 
   titiler:
     image: developmentseed/titiler:latest
@@ -35,9 +55,10 @@ services:
     image: pramsey/pg_tileserv:latest
     container_name: terrarange-pg-tileserv
     depends_on:
-      - postgis
+      postgis:
+        condition: service_healthy
     environment:
-      DATABASE_URL: postgres://terrarange:terrarange@postgis:5432/terrarange
+      DATABASE_URL: ${DATABASE_URL}
     ports:
       - "7800:7800"
 

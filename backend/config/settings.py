@@ -11,12 +11,12 @@ environ.Env.read_env(BASE_DIR.parent / ".env")
 
 DATABASE_URL = env("DATABASE_URL")
 if not DATABASE_URL:
-    raise ImproperlyConfigured("DATABASE_URL must be set to the Aiven Postgres connection string.")
+    raise ImproperlyConfigured("DATABASE_URL must be set.")
 parsed_db = urlparse(DATABASE_URL)
 
-SECRET_KEY = "django-insecure-change-me"
-DEBUG = True
-ALLOWED_HOSTS = ["*"]
+SECRET_KEY = env("DJANGO_SECRET_KEY")
+DEBUG = env.bool("DEBUG", default=False)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -62,11 +62,7 @@ TEMPLATES = [
 ]
 
 db_config = env.db("DATABASE_URL")
-try:
-    from django.contrib.gis.gdal import GDAL_VERSION
-    db_config["ENGINE"] = "django.contrib.gis.db.backends.postgis"
-except Exception:
-    db_config["ENGINE"] = "django.db.backends.postgresql"
+db_config["ENGINE"] = "django.db.backends.postgresql"
 
 if parsed_db.hostname not in {None, "localhost", "127.0.0.1", "postgis"}:
     db_config["OPTIONS"] = {"sslmode": "require"}

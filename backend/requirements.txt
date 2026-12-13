@@ -4,3 +4,4 @@ django-environ
 pandas>=2.0
 statsmodels>=0.14
 requests>=2.31
+Pillow>=10.0
