@@ -847,12 +847,340 @@
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
       }
+      /* Pastrovoice field intelligence workspace refresh */
+      :root {
+        --ink:#172d2b; --muted:#71817b; --paper:#f3f5ef; --surface:#fffefa;
+        --panel:#fffefa; --line:#e2e7dd; --lc:#426b47; --mapbg:#e8eee5;
+      }
+      :root[data-theme="dark"] {
+        --ink:#e9eee6; --muted:#a4afa3; --paper:#111b18; --surface:#18231f;
+        --panel:#18231f; --line:#34443b; --lc:#9ec17a; --mapbg:#1a2922;
+      }
+      body {
+        height:auto; min-height:100vh; overflow:auto; gap:0; background:var(--paper);
+        grid-template-columns:260px minmax(480px,1fr) 340px; grid-template-rows:minmax(100vh,1fr);
+        font-family:"Atkinson Hyperlegible",system-ui,sans-serif;
+      }
+      aside#filters {
+        grid-column:1; grid-row:1; display:flex; flex-direction:column; align-items:stretch;
+        height:100vh; position:sticky; top:0; overflow-y:auto; overflow-x:hidden;
+        background:#19332d; color:#eef2e6; border:0; padding:0 14px 24px; scrollbar-color:#486156 transparent;
+      }
+      #filters > header.brand-block { display:flex; gap:12px; align-items:center; padding:24px 8px 22px; border-bottom:1px solid #355047; margin-bottom:10px; }
+      .brand-mark { width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#d4e6a5;color:#254332;font-weight:700;font-size:21px; }
+      .brand-name { font-size:17px;font-weight:700;letter-spacing:-.03em;color:#fff; }
+      .brand-caption { display:block;color:#a8b9a9;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:2px; }
+      aside#filters > section { flex:0 0 auto;width:100%;height:auto;max-width:none;min-height:0;overflow:visible;padding:17px 7px;border:0;border-bottom:1px solid #355047; }
+      aside#filters > section h2, #filters label { color:#aabbb0; }
+      aside#filters select, aside#filters input[type="search"], #deliverySec input { background:#234039;color:#f5f6ec;border:1px solid #456157;border-radius:9px;padding:10px 11px; }
+      #filters .seg,#filters .pix-seg { border-color:#456157;border-radius:9px; }
+      #filters .seg button,#filters .pix-seg button {background:#234039;color:#dce6d9;}
+      #filters .seg button[aria-pressed="true"],#filters .pix-seg button[aria-pressed="true"] {background:#d4e6a5;color:#243c31;}
+      #waterSummary { grid-template-columns:1fr;gap:6px;margin:9px 0 0; }
+      .water-stat {background:#234039;border-color:#456157;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;}
+      .water-stat strong {font-size:17px;color:#d4e6a5;}.water-stat span {font-size:10px;color:#b5c4b7;}
+      #list {max-height:220px;} #list button {color:#e8eee6;border-radius:7px;padding:8px;border:0;}
+      #list button:hover,#list button[aria-current="true"] {background:#29483f;border-left:3px solid #d4e6a5;}
+      #list span + span {color:#aabbb0;}
+      #deliverySec {background:#203c34;border-radius:12px;margin-top:12px;padding:14px!important;}
+      #deliverySec p {color:#b5c4b7;} #deliveryStatus {color:#b5c4b7;}
+      main {grid-column:2;grid-row:1;min-height:100vh;height:auto;display:grid;grid-template-rows:auto auto minmax(560px,1fr);background:var(--paper);}
+      .workspace-head {display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 30px 18px;border-bottom:1px solid var(--line);}
+      .workspace-eyebrow {font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);font-weight:700;}
+      .workspace-title {font-size:27px;letter-spacing:-.045em;margin:3px 0 0;line-height:1.15;}
+      .workspace-meta {display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;white-space:nowrap;}
+      .live-dot {width:8px;height:8px;background:#7ba65a;border-radius:50%;box-shadow:0 0 0 4px #e5edd9;}
+      #kpis {grid-row:2;padding:17px 30px;gap:12px;background:transparent;}
+      .kpi {border:1px solid var(--line);border-radius:13px;padding:14px 16px;background:var(--surface);box-shadow:0 3px 12px rgba(30,54,38,.025);}
+      .kpi b {font-size:24px;letter-spacing:-.03em;color:var(--ink);}
+      .kpi small {font-size:11px;white-space:normal;}
+      #mapwrap {grid-row:3;min-height:560px;margin:0 30px 28px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 24px rgba(30,54,38,.07);}
+      #crumbs {top:16px;left:16px;} #crumbs button {border:1px solid rgba(226,231,221,.9);box-shadow:0 3px 10px #203c3420;border-radius:8px;background:var(--surface);}
+      #card {right:16px;bottom:18px;border-radius:13px;box-shadow:0 12px 35px rgba(20,40,30,.22);}
+      #chartRail {grid-column:3;grid-row:1;position:sticky;top:0;height:100vh;border-left:1px solid var(--line);background:var(--surface);}
+      body.charts-collapsed {grid-template-columns:260px minmax(480px,1fr) 56px;}
+      .rail-header {padding:22px 20px 16px;background:transparent;flex-wrap:wrap;border-bottom:1px solid var(--line);}
+      .rail-header h2 {font-size:15px;letter-spacing:-.02em;}
+      .rail-toggle,.theme-toggle {border-radius:8px;background:var(--paper);font-size:11px;padding:7px 9px;}
+      #chartStatus {padding:13px 20px;background:#f7f8f3;line-height:1.5;}
+      :root[data-theme="dark"] #chartStatus {background:#1c2a24;}
+      #dock {padding:12px;gap:12px;}
+      #dock > div {border-radius:12px;padding:12px;border-color:var(--line);}
+      #dockIndPanel,#dockClimatePanel {grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(190px,1fr));gap:8px;background:transparent;}
+      #dockIndPanel > div,#dockClimatePanel > div {border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);}
+      #reportChatToggle {right:365px;bottom:24px;width:auto;height:auto;padding:13px 18px;border:0;border-radius:999px;background:#d4e6a5;color:#223b30;font-size:12px;letter-spacing:.02em;text-transform:none;box-shadow:0 8px 20px #19332d30;animation:none;}
+      #reportChatToggle::after {content:"Report assistant";} #reportChatToggle {font-size:0;} #reportChatToggle::before {content:"✦  ";font-size:14px;} #reportChatToggle::after {font-size:12px;}
+      #reportChat {right:365px;bottom:84px;border-radius:16px;}
+      @media(max-width:1250px) { body {grid-template-columns:235px minmax(420px,1fr) 300px;} #reportChatToggle,#reportChat {right:325px;} }
+      @media(max-width:980px) {
+        body {height:auto;min-height:100vh;overflow:auto;display:flex;flex-direction:column;}
+        aside#filters {position:relative;top:auto;width:100%;height:auto;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 16px 16px;}
+        #filters > header.brand-block {grid-column:1/-1;} aside#filters > section {padding:12px 8px;}
+        main {min-height:0;width:100%;grid-template-rows:auto auto minmax(480px,65vh);}
+        .workspace-head {padding:20px;} #kpis {padding:14px 20px;} #mapwrap {margin:0 20px 20px;}
+        #chartRail {position:relative;top:auto;height:auto;min-height:620px;width:100%;border-left:0;border-top:1px solid var(--line);}
+        #dock {min-height:600px;} #dockIndPanel,#dockClimatePanel {grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(190px,1fr));}
+        #reportChatToggle,#reportChat,body.charts-collapsed #reportChatToggle,body.charts-collapsed #reportChat {right:18px;}
+      }
+      @media(max-width:560px) {
+        aside#filters {display:flex;} .workspace-head {align-items:flex-start;flex-direction:column;gap:8px;}
+        .workspace-title {font-size:23px;} #kpis {grid-template-columns:1fr 1fr;} #mapwrap {margin:0 12px 14px;min-height:430px;}
+      }
+      /* Indigo and amber palette */
+      :root {
+        --ink:#242442; --muted:#77778f; --paper:#f5f4fa; --surface:#fff;
+        --panel:#fff; --line:#e5e2ef; --lc:#6256bd; --mapbg:#eceaf5;
+      }
+      :root[data-theme="dark"] {
+        --ink:#f0eefb; --muted:#aaa7c2; --paper:#171624; --surface:#211f31;
+        --panel:#211f31; --line:#3a374e; --lc:#aaa0ff; --mapbg:#201e30;
+      }
+      aside#filters {background:#262448;color:#f5f3ff;scrollbar-color:#514d78 transparent;}
+      #filters > header.brand-block {border-color:#403c68;}
+      .brand-mark {background:#f0b85b;color:#302744;}
+      .brand-caption,#filters > section h2,#filters label {color:#b9b6d0;}
+      aside#filters > section {border-color:#403c68;}
+      aside#filters select,aside#filters input[type="search"],#deliverySec input {background:#302e55;color:#f5f3ff;border-color:#514d78;}
+      #filters .seg,#filters .pix-seg {border-color:#514d78;}
+      #filters .seg button,#filters .pix-seg button {background:#302e55;color:#e2dff3;}
+      #filters .seg button[aria-pressed="true"],#filters .pix-seg button[aria-pressed="true"] {background:#f0b85b;color:#302744;}
+      .water-stat {background:#302e55;border-color:#514d78;}
+      .water-stat strong {color:#f0b85b;}.water-stat span,#deliverySec p,#deliveryStatus {color:#c1bed6;}
+      #list button {color:#f0eefb;} #list button:hover,#list button[aria-current="true"] {background:#36335f;border-left-color:#f0b85b;}
+      #list span + span {color:#b9b6d0;}
+      #deliverySec {background:#302e55;}
+      .live-dot {background:#e2a940;box-shadow:0 0 0 4px #f7edda;}
+      #reportChatToggle {background:#f0b85b;color:#302744;}
+      #chartStatus {background:#f8f7fc;}
+      :root[data-theme="dark"] #chartStatus {background:#28263a;}
+      /* New overview-first information architecture */
+      html {scroll-behavior:smooth;scroll-padding-top:72px;}
+      body {display:block;height:auto;min-height:100vh;overflow-x:hidden;background:#f7f8f5;color:#202a36;}
+      :root {--ink:#302f25;--muted:#777568;--paper:#f4f1e8;--surface:#fbf9f2;--line:#ded9c9;--lc:#68764d;--mapbg:#e9e5d7;color-scheme:light;}
+      :root[data-theme="dark"] {--ink:#eee9d9;--muted:#b3ad9b;--paper:#211f19;--surface:#2b2921;--panel:#2b2921;--line:#494539;--lc:#a7ad78;--mapbg:#28271e;color-scheme:dark;}
+      .sitebar {height:70px;padding:0 clamp(20px,4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fbf9f2;border-bottom:1px solid #ded9c9;position:sticky;top:0;z-index:20;}
+      :root[data-theme="dark"] .sitebar {background:#2b2921;border-color:#494539;}
+      .sitebrand {display:flex;align-items:center;gap:10px;text-decoration:none;color:#37382b;font-weight:700;font-size:15px;letter-spacing:-.02em;white-space:nowrap;}
+      :root[data-theme="dark"] .sitebrand {color:#eee9d9;}
+      .sitebrand-mark {display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#68764d;color:#fffaf0;font-size:17px;}
+      .sitebrand small {display:block;color:#89836f;font-size:8px;letter-spacing:.12em;margin-top:1px;}
+      .topnav {height:100%;display:flex;align-items:center;gap:30px;}
+      .topnav a {height:100%;display:flex;align-items:center;text-decoration:none;color:#6f7b76;font-size:13px;border-bottom:2px solid transparent;padding-top:2px;}
+      .topnav a:hover,.topnav a.nav-active {color:#68764d;border-color:#68764d;}
+      .sitebar-right {display:flex;align-items:center;gap:18px;}
+      .workspace-chip {font-size:12px;color:#66736d;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+      .workspace-chip i,.live-dot {display:inline-block;width:7px;height:7px;background:#8b8d56;border-radius:50%;box-shadow:0 0 0 3px #ecebdc;}
+      .explore-toggle {border:1px solid #ded9c9;background:#f6f3e9;color:#454638;border-radius:8px;padding:9px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+      .explore-toggle:hover {border-color:#8d8053;background:#eeeadb;}
+      .control-drawer {background:#eeebdf;border-bottom:1px solid #ded9c9;}
+      .control-drawer > summary {list-style:none;cursor:pointer;padding:12px clamp(20px,4vw,64px);display:flex;gap:12px;align-items:center;color:#454638;font-size:13px;font-weight:700;}
+      .control-drawer > summary::-webkit-details-marker {display:none;}
+      .control-drawer > summary::before {content:"＋";font-size:17px;font-weight:400;}
+      .control-drawer[open] > summary::before {content:"−";}
+      .control-drawer > summary span {font-weight:400;color:#7a8780;font-size:12px;}
+      .control-drawer #filters {height:auto;position:static;display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:0;background:#eeebdf;color:#38382e;padding:0 clamp(20px,4vw,64px) 18px;overflow:visible;}
+      .control-drawer #filters > header {display:none;}
+      .control-drawer #filters > section {border:0;border-top:1px solid #d8d2c1;padding:14px 16px 8px 0;margin-right:18px;}
+      .control-drawer #filters > section h2,.control-drawer #filters label {color:#77715f;}
+      .control-drawer #filters select,.control-drawer #filters input[type="search"],.control-drawer #deliverySec input {background:#fbf9f2;color:#38382e;border-color:#d8d2c1;}
+      .control-drawer #filters .seg button,.control-drawer #filters .pix-seg button {background:#fbf9f2;color:#454638;}
+      .control-drawer #filters .seg button[aria-pressed="true"],.control-drawer #filters .pix-seg button[aria-pressed="true"] {background:#68764d;color:#fffaf0;}
+      .control-drawer #waterSummary {grid-template-columns:repeat(3,minmax(0,1fr));}
+      .control-drawer .water-stat {background:#fbf9f2;border-color:#ded9c9;display:block;}
+      .control-drawer .water-stat strong {color:#68764d;}.control-drawer .water-stat span {color:#777568;}
+      .control-drawer #list button {color:#454638;}.control-drawer #list button:hover,.control-drawer #list button[aria-current="true"] {background:#e8e5d6;border-left-color:#68764d;}
+      .control-drawer #list span + span {color:#78847c;}
+      .control-drawer #deliverySec {background:#e6e2d4;border-radius:10px;padding:12px!important;margin:10px 10px 0 0;}
+      .control-drawer #deliverySec p,.control-drawer #deliveryStatus {color:#718078;}
+      main {display:block;min-height:0;height:auto;background:var(--paper);}
+      .workspace-head {display:flex;padding:42px clamp(20px,5vw,76px) 22px;border:0;max-width:1600px;margin:auto;}
+      .workspace-eyebrow,.section-kicker {font-size:10px;letter-spacing:.15em;color:#77867e;font-weight:700;}
+      .workspace-title {font-size:32px;letter-spacing:-.045em;color:#243831;margin:7px 0 4px;}
+      :root[data-theme="dark"] .workspace-title {color:var(--ink);}
+      .welcome-copy {margin:0;color:#7b8780;font-size:14px;}
+      .workspace-meta {border:1px solid #e1e7e0;background:#fff;padding:9px 12px;border-radius:999px;color:#6d7b72;font-size:11px;}
+      #kpis {max-width:1600px;margin:auto;padding:8px clamp(20px,5vw,76px) 30px;gap:14px;background:transparent;}
+      .kpi {border:0;border-radius:0;border-left:1px solid #dce3dd;background:transparent;box-shadow:none;padding:4px 16px;}
+      .kpi:first-child {border-left:0;padding-left:0;}
+      .kpi small {font-size:11px;color:#7e8982;}
+      .kpi b {font-size:29px;font-weight:700;color:#283b33;}
+      :root[data-theme="dark"] .kpi b {color:var(--ink);}
+      .map-section {max-width:1600px;margin:0 auto;padding:0 clamp(20px,5vw,76px) 52px;}
+      .section-heading {display:flex;justify-content:space-between;align-items:end;margin:0 0 14px;}
+      .section-heading h2,.analysis-heading h2 {font-size:19px;letter-spacing:-.03em;margin:4px 0 0;color:#263a32;}
+      :root[data-theme="dark"] .section-heading h2,:root[data-theme="dark"] .analysis-heading h2 {color:var(--ink);}
+      .map-heading-note {font-size:11px;color:#819087;}
+      .map-layout {display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:stretch;}
+      #mapwrap {grid-row:auto;height:min(58vw,610px);min-height:480px;margin:0;border:1px solid #dfe6df;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #203a2b0d;background:var(--mapbg);}
+      #crumbs {top:14px;left:14px;} #crumbs button {box-shadow:0 2px 8px #203a2b1c;}
+      #card {max-height:calc(100% - 80px);}
+      .context-panel {background:#edf2ec;border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;}
+      :root[data-theme="dark"] .context-panel {background:#202b26;}
+      .context-label {display:flex;align-items:center;gap:8px;color:#557062;text-transform:uppercase;letter-spacing:.1em;font-size:9px;font-weight:700;}
+      .context-icon {font-size:17px;color:#55826b;}
+      .context-panel h3 {font-size:23px;line-height:1.17;letter-spacing:-.045em;color:#2d4539;margin:22px 0 12px;}
+      .context-current {border:1px solid #dbe4da;background:#f7faf6;border-radius:9px;padding:10px 12px;margin:0 0 14px;}
+      .context-current span,.context-current strong,.context-current small {display:block;}
+      .context-current span {font-size:8px;letter-spacing:.12em;color:#859188;font-weight:700;}
+      .context-current strong {font-size:12px;color:#365541;margin-top:4px;}
+      .context-current small {font-size:10px;color:#839088;margin-top:2px;}
+      :root[data-theme="dark"] .context-panel h3 {color:var(--ink);}
+      .context-panel>p {font-size:12px;line-height:1.7;color:#76847b;margin:0;}
+      .context-divider {height:1px;background:#d9e2d9;margin:20px 0;}
+      .context-row {display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;}
+      .context-row strong,.context-row small {display:block;}.context-row strong {font-size:11px;color:#354a3d;}.context-row small {font-size:10px;color:#859189;margin-top:3px;}
+      :root[data-theme="dark"] .context-row strong {color:var(--ink);}
+      .context-dot {width:9px;height:9px;border-radius:3px;margin-top:3px;flex:none;}.context-dot.observed {background:#6b9872;}.context-dot.interpreted {background:#dfa85c;}
+      .context-panel .context-footnote {font-size:10px;line-height:1.55;}
+      .text-link {margin-top:auto;padding-top:18px;color:#426b54;text-decoration:none;font-size:11px;font-weight:700;display:flex;justify-content:space-between;}
+      #chartRail {display:block;position:static;height:auto;min-height:0;padding:35px clamp(20px,5vw,76px) 50px;background:#eef1ed;border:0;border-top:1px solid #e2e7e1;overflow:visible;}
+      :root[data-theme="dark"] #chartRail {background:#1a211e;border-color:#343e39;}
+      .analysis-heading {max-width:1448px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;}
+      .analysis-heading h2 {font-size:22px;margin-top:5px;}.analysis-heading p {font-size:12px;color:#7f8982;margin:5px 0 0;}
+      .analysis-actions {display:flex;gap:8px;}
+      #kpis {grid-template-columns:repeat(6,minmax(0,1fr));}
+      .kpi {min-width:0;padding:5px 13px;border-left:1px solid #dce3dd;display:flex;flex-direction:column;gap:4px;}
+      .kpi b {font-size:25px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .kpi small {white-space:normal;line-height:1.4;overflow:visible;}
+      button.kpi {font:inherit;text-align:left;color:inherit;cursor:pointer;}
+      button.kpi:hover {background:#edf2ec;border-radius:8px;}
+      button.kpi:focus-visible {outline:3px solid #dfa85c;outline-offset:2px;}
+      :root[data-theme="dark"] button.kpi:hover {background:#202b26;}
+      .analysis-actions .rail-toggle,.analysis-actions .theme-toggle {border:1px solid #d9e1d9;background:#fff;color:#53645a;border-radius:7px;padding:8px 11px;font-size:11px;}
+      #chartStatus {max-width:1448px;margin:0 auto;padding:10px 13px;border:1px solid #dfe5de;border-radius:8px;background:#f8faf7;color:#77837b;}
+      #dock {max-width:1474px;margin:0 auto;padding:13px 0 0;gap:12px;overflow:visible;}
+      #dock > div {background:transparent;border:0;border-radius:0;padding:0;overflow:visible;}
+      #dockIndPanel,#dockClimatePanel {grid-template-columns:1.1fr 1fr 1.35fr;grid-template-rows:minmax(280px,350px);gap:12px;background:transparent;overflow:visible;}
+      #dockIndPanel>div,#dockClimatePanel>div {border:1px solid #dfe5de;border-radius:11px;padding:13px;background:#fff;}
+      :root[data-theme="dark"] #dockIndPanel>div,:root[data-theme="dark"] #dockClimatePanel>div {background:var(--surface);border-color:var(--line);}
+      #dock .dh h2 {font-size:12px;color:#53645a;}
+      #reportChatToggle {position:fixed;right:24px;bottom:22px;width:auto;height:auto;border:0;border-radius:999px;background:#315f52;color:white;padding:13px 17px;font-size:12px;box-shadow:0 8px 24px #263d3333;animation:none;}
+      #reportChatToggle::before {content:"✦  ";font-size:13px;} #reportChatToggle::after {content:"Ask Pastrovoice";font-size:12px;}
+      #reportChat {right:24px;bottom:80px;}
+      body.charts-collapsed #chartRail {min-height:0;} #chartRail.collapsed .rail-header {height:auto;flex-direction:row;}
+      @media(max-width:1100px) { #kpis {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px;} .map-layout {grid-template-columns:minmax(0,1fr) 235px;gap:14px;} #dockIndPanel,#dockClimatePanel {grid-template-columns:1fr 1fr;grid-template-rows:280px 280px;} #dockIndPanel>div:last-child,#dockClimatePanel>div:last-child {grid-column:1/-1;} }
+      @media(max-width:760px) {
+        .sitebar {height:62px;padding:0 16px;}.topnav {display:none;}.sitebar-right {gap:10px;}
+        .workspace-head {padding:30px 18px 16px;align-items:flex-start;flex-direction:column;gap:12px;}.workspace-title {font-size:27px;}
+        #kpis {grid-template-columns:1fr 1fr;padding:6px 18px 22px;gap:14px;}.kpi {padding:4px 10px;border-left:1px solid #dce3dd;}.kpi:nth-child(odd) {border-left:0;padding-left:0;}
+        .map-section {padding:0 16px 30px;}.section-heading {align-items:flex-start;gap:10px;flex-direction:column;}.map-layout {grid-template-columns:1fr;}
+        #mapwrap {height:68vh;min-height:400px;}.context-panel {min-height:280px;}.context-panel h3 {margin-top:12px;}
+        #chartRail {padding:28px 16px 40px;}.analysis-heading {align-items:flex-start;gap:12px;}.analysis-actions {flex-direction:column;}.analysis-actions .rail-toggle {display:none;}
+        #dockIndPanel,#dockClimatePanel {grid-template-columns:1fr;grid-template-rows:repeat(3,280px);} #dockIndPanel>div:last-child,#dockClimatePanel>div:last-child {grid-column:auto;}
+        .control-drawer #filters {grid-template-columns:repeat(2,minmax(0,1fr));padding:0 16px 16px;}
+      }
+      @media(max-width:460px) {.workspace-chip {display:none;}.explore-toggle {padding:8px;}.explore-toggle span {display:none;}.control-drawer #filters {grid-template-columns:1fr;}.map-heading-note {display:none;}}
+      :root[data-theme="dark"] .explore-toggle,:root[data-theme="dark"] .analysis-actions .rail-toggle,:root[data-theme="dark"] .analysis-actions .theme-toggle {background:#28332e;color:#d9e4dd;border-color:#404c45;}
+      :root[data-theme="dark"] .control-drawer,:root[data-theme="dark"] .control-drawer #filters {background:#202924;color:#e2e9e3;border-color:#3a463e;}
+      :root[data-theme="dark"] .control-drawer > summary,:root[data-theme="dark"] .control-drawer #filters > section h2,:root[data-theme="dark"] .control-drawer #filters label {color:#b3c0b7;}
+      :root[data-theme="dark"] .control-drawer #filters select,:root[data-theme="dark"] .control-drawer #filters input[type="search"],:root[data-theme="dark"] .control-drawer #deliverySec input,:root[data-theme="dark"] .control-drawer .seg button,:root[data-theme="dark"] .control-drawer .pix-seg button {background:#29352e;color:#e5ece5;border-color:#46544a;}
+      :root[data-theme="dark"] .control-drawer #filters .seg button[aria-pressed="true"],:root[data-theme="dark"] .control-drawer #filters .pix-seg button[aria-pressed="true"] {background:#47715d;color:#fff;}
+      :root[data-theme="dark"] .control-drawer .water-stat,:root[data-theme="dark"] .control-drawer #deliverySec {background:#29352e;border-color:#46544a;}
+      :root[data-theme="dark"] .control-drawer #list button {color:#e5ece5;}
+      :root[data-theme="dark"] .control-drawer #list button:hover,:root[data-theme="dark"] .control-drawer #list button[aria-current="true"] {background:#34443a;}
+      :root[data-theme="dark"] .workspace-meta,:root[data-theme="dark"] .context-panel,:root[data-theme="dark"] #dockIndPanel>div,:root[data-theme="dark"] #dockClimatePanel>div {background:var(--surface);border-color:var(--line);}
+      :root[data-theme="dark"] .context-panel>p,:root[data-theme="dark"] .context-row small,:root[data-theme="dark"] .welcome-copy,:root[data-theme="dark"] .analysis-heading p {color:#a8b2ad;}
+      :root[data-theme="dark"] .context-current {background:#25312b;border-color:#3b4b40;}
+      :root[data-theme="dark"] .context-current strong {color:#c1dfce;}
+      :root[data-theme="dark"] .context-row strong,:root[data-theme="dark"] .context-label,:root[data-theme="dark"] .text-link {color:#b7d4c4;}
+      :root[data-theme="dark"] .section-heading h2,:root[data-theme="dark"] .analysis-heading h2 {color:var(--ink);}
+      :root[data-theme="dark"] .kpi,:root[data-theme="dark"] .kpi b {color:var(--ink);}
+      /* Warmer field palette and plain, task-focused copy */
+      .workspace-title,.section-heading h2,.analysis-heading h2 {color:#3c392e;}
+      .workspace-eyebrow,.section-kicker {color:#81775d;}
+      .workspace-meta {background:#fbf9f2;border-color:#ded9c9;color:#696552;}
+      .kpi {border-color:#d8d2c1;}
+      .kpi b {color:#39382e;}
+      .map-heading-note,.welcome-copy {color:#777568;}
+      #mapwrap {border-color:#d8d2c1;box-shadow:0 8px 26px #4b40200d;}
+      .context-panel {background:#eeebdf;}
+      .context-label {color:#756f56;}
+      .context-icon {color:#a46849;}
+      .context-panel h3 {color:#443d31;}
+      .context-current {background:#f8f5ea;border-color:#ddd6c2;}
+      .context-current strong {color:#68764d;}
+      .context-divider {background:#d8d2c1;}
+      .context-row strong {color:#474334;}
+      .context-dot.observed {background:#778151;}.context-dot.interpreted {background:#b36c4d;}
+      .text-link {color:#7d563d;}
+      #chartRail {background:#eeebdf;border-color:#ded9c9;}
+      .analysis-heading p {color:#777568;}
+      #chartStatus {background:#f8f6ed;border-color:#ded9c9;color:#777568;}
+      #dockIndPanel>div,#dockClimatePanel>div {background:#fbf9f2;border-color:#ded9c9;}
+      .analysis-actions .rail-toggle,.analysis-actions .theme-toggle {background:#fbf9f2;border-color:#ded9c9;color:#5d5a49;}
+      button.kpi:hover {background:#eeebdf;}
+      #reportChatToggle {background:#68764d;color:#fffaf0;}
+      #reportChatToggle::before {content:"↗  ";}
+      #reportChatToggle::after {content:"Trend report";}
+      :root[data-theme="dark"] .workspace-title,:root[data-theme="dark"] .section-heading h2,:root[data-theme="dark"] .analysis-heading h2 {color:var(--ink);}
+      :root[data-theme="dark"] .workspace-meta,:root[data-theme="dark"] .context-panel,:root[data-theme="dark"] #dockIndPanel>div,:root[data-theme="dark"] #dockClimatePanel>div {background:var(--surface);border-color:var(--line);}
+      :root[data-theme="dark"] .context-current {background:#333126;border-color:#514b3a;}
+      :root[data-theme="dark"] .context-current strong,:root[data-theme="dark"] .context-row strong {color:#d5d3ad;}
+      :root[data-theme="dark"] .context-panel h3 {color:#eee9d9;}
+      :root[data-theme="dark"] #chartStatus,:root[data-theme="dark"] .analysis-actions .rail-toggle,:root[data-theme="dark"] .analysis-actions .theme-toggle {background:#302e25;border-color:#494539;color:#c7c0ae;}
+      :root[data-theme="dark"] .context-divider {background:#494539;}
+      :root[data-theme="dark"] .workspace-eyebrow,:root[data-theme="dark"] .section-kicker {color:#b4a982;}
+      :root[data-theme="dark"] #reportChatToggle {background:#a7ad78;color:#24251d;}
+      /* Clearer grouping and stronger metric hierarchy */
+      .workspace-head {padding-top:32px;padding-bottom:18px;}
+      #kpis {display:grid;grid-template-columns:1fr;gap:17px;max-width:1600px;padding:4px clamp(20px,5vw,76px) 28px;}
+      .metric-group {min-width:0;}
+      .metric-group-head {display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 9px;}
+      .metric-group-head h2 {margin:0;color:#514d3e;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;}
+      .metric-group-head span {font-size:11px;color:#77715f;text-align:right;}
+      .metric-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+      .metric-grid .kpi,.metric-grid .kpi:first-child {width:100%;min-height:100px;padding:12px 15px;border:1px solid #ded9c9;border-left:3px solid #858b5c;border-radius:9px;background:#fbf9f2;box-shadow:0 2px 8px #41381e0a;gap:5px;}
+      .metric-grid .kpi small:first-child {font-size:10px;color:#706b59;font-weight:700;letter-spacing:.035em;}
+      .metric-grid .kpi b {font-size:25px;line-height:1.08;color:#35352a;}
+      .metric-grid .kpi small:last-child {font-size:11px;color:#756f60;line-height:1.35;}
+      .metric-grid button.kpi:hover {background:#f2efe3;border-color:#c9c3ad;box-shadow:0 3px 10px #41381e13;}
+      :root[data-theme="dark"] .metric-group-head h2 {color:#d4cfb5;}
+      :root[data-theme="dark"] .metric-group-head span {color:#b3ad9b;}
+      :root[data-theme="dark"] .metric-grid .kpi,:root[data-theme="dark"] .metric-grid .kpi:first-child {background:#2b2921;border-color:#494539;border-left-color:#a7ad78;}
+      :root[data-theme="dark"] .metric-grid .kpi small:first-child {color:#c8c0a9;}
+      :root[data-theme="dark"] .metric-grid .kpi b {color:#f0ead8;}
+      :root[data-theme="dark"] .metric-grid .kpi small:last-child {color:#b7b09c;}
+      :root[data-theme="dark"] .metric-grid button.kpi:hover {background:#353226;}
+      @media(max-width:760px) { .metric-grid {grid-template-columns:repeat(2,minmax(0,1fr));} .metric-grid .kpi,.metric-grid .kpi:first-child {min-height:96px;} }
+      @media(max-width:460px) { .metric-grid {grid-template-columns:1fr;} .metric-group-head {align-items:flex-start;flex-direction:column;gap:2px;} .metric-group-head span {text-align:left;} }
+      .metric-notice {border:1px solid #cfc8b4;border-left:4px solid #a96b4c;border-radius:9px;background:#fbf9f2;padding:15px 17px;color:#403d32;}
+      .metric-notice strong {display:block;font-size:14px;}
+      .metric-notice p {margin:4px 0 0;color:#696655;font-size:12px;line-height:1.5;}
+      .dashboard-message {max-width:1448px;margin:12px auto;padding:11px 14px;border:1px solid #cfc8b4;border-left:4px solid #a96b4c;border-radius:8px;background:#fbf9f2;color:#4a4135;font-size:12px;line-height:1.5;}
+      .dashboard-message.notice {border-left-color:#788253;}
+      .dashboard-message[hidden] {display:none;}
+      :root[data-theme="dark"] .metric-notice,:root[data-theme="dark"] .dashboard-message {background:#302e25;border-color:#57503e;color:#eee9d9;}
+      :root[data-theme="dark"] .metric-notice p {color:#c4bdab;}
+      @media(max-width:1500px) { .context-panel>p {font-size:13px;} .context-row strong {font-size:12px;} .context-row small {font-size:11px;} .metric-group-head h2 {font-size:12px;} .metric-group-head span {font-size:12px;} }
+      .topnav a {color:#575548;font-size:14px;}
+      .workspace-chip {color:#575548;font-size:13px;}
+      .workspace-eyebrow,.section-kicker {font-size:11px;}
+      .welcome-copy,.analysis-heading p {font-size:14px;}
+      .map-heading-note {font-size:12px;}
+      .context-label {font-size:10px;}
+      .context-current span {font-size:9px;}
+      .context-current strong {font-size:13px;}
+      .context-current small {font-size:11px;}
+      .context-row small {font-size:11px;}
+      .context-panel .context-footnote {font-size:11px;}
+      #reportChatToggle {font-size:0;}
+      #reportChatToggle::before {font-size:14px;}
+      #reportChatToggle::after {font-size:13px;}
+      :root[data-theme="dark"] .topnav a,:root[data-theme="dark"] .workspace-chip {color:#d0c9b6;}
     </style>
   </head>
   <body>
+    <header class="sitebar">
+      <a class="sitebrand" href="#overview" aria-label="Pastrovoice home"><span class="sitebrand-mark">P</span><span>Pastrovoice <small>MARSABIT COUNTY</small></span></a>
+      <nav class="topnav" aria-label="Primary navigation"><a class="nav-active" href="#overview">Overview</a><a href="#map-section">Map</a><a href="#analysis">Trends</a></nav>
+      <div class="sitebar-right"><span class="workspace-chip"><i></i> Marsabit pilot</span><button class="explore-toggle" type="button" aria-expanded="false" aria-controls="exploreControls">☷ <span>Map controls</span></button></div>
+    </header>
+    <details id="exploreControls" class="control-drawer">
+      <summary>Map controls <span>Choose an area, indicator, or layer</span></summary>
     <aside id="filters">
+      <header class="brand-block"><div class="brand-mark">P</div><div><span class="brand-name">pastrovoice</span><span class="brand-caption">Marsabit County</span></div></header>
       <section>
-        <h2>Water access</h2>
+        <h2>Mapped water points</h2>
         <div class="seg" id="waterToggle" role="group" aria-label="Water points visibility">
           <button type="button" id="waterBtnOff" aria-pressed="false" data-visible="false">Off</button>
           <button type="button" id="waterBtnOn" aria-pressed="true" data-visible="true">On</button>
@@ -899,7 +1227,7 @@
           <!-- VCI class legend -->
           <div id="pixLegend" aria-label="VCI class legend"></div>
           <!-- NDVI ramp legend -->
-          <div id="pixRamp" hidden style="background:linear-gradient(90deg,#785028,#be8c50,#ebd782,#aacf5a,#3ca03c,#005a28)"></div>
+          <div id="pixRamp" hidden style="background:linear-gradient(90deg,#785028,#b68a5b,#e8ddb0,#b3bd79,#7e9860,#466c50)"></div>
           <div id="pixLg" hidden><span>−0.2</span><span>0.8</span></div>
           <p id="pixNote" hidden></p>
           <p id="pixErr"  hidden></p>
@@ -918,25 +1246,42 @@
 
       <div id="err" role="alert" hidden></div>
     </aside>
+    </details>
+    <div id="dashboardError" class="dashboard-message" role="alert" hidden></div>
+    <div id="dashboardNotice" class="dashboard-message notice" role="status" hidden></div>
     <main>
-      <div id="kpis" aria-live="polite"></div>
-      <div id="mapwrap">
+      <header class="workspace-head" id="overview"><div><div class="workspace-eyebrow" id="workspaceDate">MARSABIT COUNTY</div><h1 class="workspace-title">Rangeland conditions</h1><p class="welcome-copy">Vegetation, rainfall and mapped water points across the county.</p></div><div class="workspace-meta"><span class="live-dot"></span><span id="observationDate">Loading data period…</span></div></header>
+      <div id="kpis" aria-live="polite"><div class="metric-notice"><strong>Loading indicator data</strong><p>Summary values will appear when the latest observations are available.</p></div></div>
+      <section class="map-section" id="map-section"><div class="section-heading"><div><span class="section-kicker">COUNTY MAP</span><h2 id="mapTitle">Conditions across Marsabit County</h2></div><div class="map-heading-note">Select a ward for its value and trend</div></div><div class="map-layout"><div id="mapwrap">
         <div id="map"></div>
         <nav id="crumbs" aria-label="Breadcrumb"></nav>
         <div id="card" hidden></div>
-      </div>
+      </div><aside class="context-panel"><div class="context-label"><span class="context-icon">◎</span> Map guide</div><h3>What the map shows</h3><div class="context-current"><span>SELECTED INDICATOR</span><strong id="contextIndicator">VCI, 3-month</strong><small id="contextPeriod">Loading period…</small></div><p>Colors show the selected measure in each area. Select a ward to see its value and recent history.</p><div class="context-divider"></div><div class="context-row"><span class="context-dot observed"></span><div><strong>Satellite observations</strong><small>Vegetation and rainfall measurements</small></div></div><div class="context-row"><span class="context-dot interpreted"></span><div><strong>Reference categories</strong><small>Compared with the indicator baseline</small></div></div><div class="context-divider"></div><p class="context-footnote">Check local conditions before acting on a map signal.</p><a href="#analysis" class="text-link">See trends <span>↘</span></a></aside></div></section>
     </main>
     <aside id="chartRail" aria-label="Indicator charts">
-      <div class="rail-header"><h2>Indicator charts</h2><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">◐ Dark theme</button><button id="chartRailToggle" class="rail-toggle" type="button" aria-controls="dock" aria-expanded="true">Collapse charts ‹</button></div>
+      <div class="analysis-heading" id="analysis"><div><span class="section-kicker">INDICATOR HISTORY</span><h2>Trends and ward comparison</h2><p>Time series, ward ranking and recent values.</p></div><div class="analysis-actions"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">◐ Theme</button><button id="chartRailToggle" class="rail-toggle" type="button" aria-controls="dock" aria-expanded="true">Collapse charts</button></div></div>
       <p id="chartStatus" role="status">Choose an indicator to populate the trend, ranking, and ward heatmap.</p>
       <div id="dock" hidden></div>
     </aside>
 
-    <button id="reportChatToggle" type="button" aria-expanded="false" aria-controls="reportChat" title="Open assistant">AI</button>
+    <button id="reportChatToggle" type="button" aria-expanded="false" aria-controls="reportChat" title="Open trend report">Report</button>
+
+    <script>
+      (function () {
+        const drawer = document.getElementById("exploreControls");
+        const button = document.querySelector(".explore-toggle");
+        const syncDrawer = () => button.setAttribute("aria-expanded", String(drawer.open));
+        button.addEventListener("click", () => { drawer.open = !drawer.open; syncDrawer(); });
+        drawer.addEventListener("toggle", syncDrawer);
+        document.getElementById("workspaceDate").textContent = new Intl.DateTimeFormat("en-GB", {
+          weekday: "long", day: "numeric", month: "long",
+        }).format(new Date()).toUpperCase() + " · MARSABIT COUNTY";
+      })();
+    </script>
 
     <aside id="reportChat" aria-live="polite">
       <div class="report-chat-header">
-        <h3>Trend report assistant</h3>
+        <h3>Trend report</h3>
         <button class="report-chat-close" id="reportChatClose" type="button" aria-label="Close report assistant">×</button>
       </div>
       <div class="row">
@@ -1012,9 +1357,9 @@
         labelFont: ["Noto Sans Regular"],
       };
       const LV = [
-        { id: "counties", label: "County", plural: "counties", color: "#1f6b73" },
-        { id: "constituencies", label: "Constituency", plural: "constituencies", color: "#b9812a" },
-        { id: "wards", label: "Ward", plural: "wards", color: "#4a5fa8" },
+        { id: "counties", label: "County", plural: "counties", color: "#738253" },
+        { id: "constituencies", label: "Constituency", plural: "constituencies", color: "#b36e4e" },
+        { id: "wards", label: "Ward", plural: "wards", color: "#777868" },
       ];
 
       /* ---------- Basemaps ----------
@@ -1328,11 +1673,21 @@
         const el = $("err");
         el.hidden = false;
         el.textContent = msg;
+        const banner = $("dashboardError");
+        if (banner) {
+          banner.hidden = false;
+          banner.textContent = msg;
+        }
       }
       function showNote(msg) {
         const el = $("note");
         el.hidden = !msg;
         el.textContent = msg || "";
+        const banner = $("dashboardNotice");
+        if (banner) {
+          banner.hidden = !msg;
+          banner.textContent = msg || "";
+        }
       }
 
       /* ---------- Network helpers ---------- */
@@ -1372,6 +1727,7 @@
         $("waterSummary").innerHTML = summary
           .map((s) => `<div class="water-stat"><strong>${s.value}</strong><span>${s.label}</span></div>`)
           .join("");
+        if (cur()) kpis();
       }
       async function loadWaterPoints() {
         try {
@@ -1413,9 +1769,9 @@
             "circle-radius": ["case", ["==", ["get", "status"], "verified"], 6, ["==", ["get", "status"], "reported"], 5, 4],
             "circle-color": [
               "case",
-              ["==", ["get", "status"], "verified"], "#1a9e62",
-              ["==", ["get", "status"], "reported"], "#e6a934",
-              "#c34444",
+              ["==", ["get", "status"], "verified"], "#65794c",
+              ["==", ["get", "status"], "reported"], "#b17d3f",
+              "#9a5c4c",
             ],
             "circle-stroke-color": "#ffffff",
             "circle-stroke-width": 1.5,
@@ -1739,6 +2095,7 @@
         fitBox(S.feats[level][id].n.bbox);
         renderCard();
         renderList();
+        if (cur()) kpis();
         trend();
       }
       function setConstFocus(code) {
@@ -1914,52 +2271,52 @@
         vci3: {
           label: "VCI, 3-month", group: "🌿 Vegetation & Forage", dec: 0, status: "Derived", flag: 50, lines: [50, 35, 20],
           note: "Vegetation Condition Index vs 2001-2025 baseline. Low = poor condition.",
-          stops: [[0, "#a63603"], [20, "#e6550d"], [35, "#fdae6b"], [50, "#ffffbf"], [75, "#a6d96a"], [100, "#1a9641"]],
+          stops: [[0, "#8f4637"], [20, "#b65e3b"], [35, "#cf9a68"], [50, "#e8ddb0"], [75, "#b3bd79"], [100, "#52784d"]],
           classes: [[20, "Emergency"], [35, "Alarm"], [50, "Alert"], [1e9, "Normal"]],
         },
         vci: {
           label: "VCI, single composite", group: "🌿 Vegetation & Forage", dec: 0, status: "Derived", flag: 50, lines: [50, 35, 20],
           note: "Noisier than the 3-month VCI; use for timing, not classification.",
-          stops: [[0, "#a63603"], [20, "#e6550d"], [35, "#fdae6b"], [50, "#ffffbf"], [75, "#a6d96a"], [100, "#1a9641"]],
+          stops: [[0, "#8f4637"], [20, "#b65e3b"], [35, "#cf9a68"], [50, "#e8ddb0"], [75, "#b3bd79"], [100, "#52784d"]],
           classes: [[20, "Emergency"], [35, "Alarm"], [50, "Alert"], [1e9, "Normal"]],
         },
         ndvi: {
           label: "NDVI (MODIS 250m)", group: "🌿 Vegetation & Forage", dec: 2, status: "Observed", lines: [],
           note: "MODIS 250 m ward mean. Shown only where at least half the ward has valid pixels.",
-          stops: [[0.1, "#f6e8c3"], [0.25, "#d9ef8b"], [0.4, "#66bd63"], [0.6, "#1a9850"]],
+          stops: [[0.1, "#f2ead4"], [0.25, "#d3d2a0"], [0.4, "#91a96e"], [0.6, "#466c50"]],
         },
         pasture_health: {
           label: "Pasture Health", group: "🌿 Vegetation & Forage", dec: 0, status: "Derived", flag: 60, lines: [60, 50, 35],
           note: "Composite score built from VCI, NDVI and rainfall signal. Higher is healthier grazing condition.",
-          stops: [[0, "#a63603"], [35, "#e6550d"], [50, "#fdd36b"], [60, "#a6d96a"], [80, "#4daf4a"], [100, "#1a9641"]],
+          stops: [[0, "#8f4637"], [35, "#b65e3b"], [50, "#d6b17a"], [60, "#b3bd79"], [80, "#7e9860"], [100, "#52784d"]],
           classes: [[35, "Critical"], [50, "Stressed"], [60, "Moderate"], [1e9, "Healthy"]],
         },
         ndvi_anom: {
           label: "NDVI anomaly", group: "🌿 Vegetation & Forage", dec: 2, status: "Derived", lines: [0],
           note: "Departure from the baseline mean for the same composite.",
-          stops: [[-0.15, "#8c510a"], [0, "#f5f5f5"], [0.15, "#01665e"]],
+          stops: [[-0.15, "#a85d42"], [0, "#f2ead4"], [0.15, "#57765c"]],
         },
         evi: {
           label: "EVI (Enhanced Vegetation)", group: "🌿 Vegetation & Forage", dec: 2, status: "Observed", lines: [],
           note: "MODIS Enhanced Vegetation Index (less sensitive to soil background than NDVI).",
-          stops: [[0.05, "#ffffe5"], [0.15, "#d9f0a3"], [0.3, "#78c679"], [0.55, "#006837"]],
+          stops: [[0.05, "#f2ead4"], [0.15, "#d3d2a0"], [0.3, "#91a96e"], [0.55, "#466c50"]],
         },
         npp_kgc_m2: {
           label: "NPP Annual Biomass (kg C/m²/yr)", group: "🌿 Vegetation & Forage", dec: 3, status: "Observed", lines: [],
           note: "MODIS Annual Net Primary Production. Proxy for rangeland forage accumulation.",
-          stops: [[0.02, "#ffffe5"], [0.08, "#d9f0a3"], [0.2, "#78c679"], [0.45, "#006837"]],
+          stops: [[0.02, "#f2ead4"], [0.08, "#d3d2a0"], [0.2, "#91a96e"], [0.45, "#466c50"]],
         },
         npp_dn_wapor: {
           label: "WaPOR Dekadal Biomass", group: "🌿 Vegetation & Forage", dec: 1, status: "Observed", lines: [],
           note: "FAO WaPOR dekadal net primary production proxy.",
-          stops: [[0, "#f7fcb9"], [40, "#addd8e"], [120, "#31a354"]],
+          stops: [[0, "#f2ead4"], [40, "#bdc28b"], [120, "#52784d"]],
         },
 
         /* ── 🌧️ Rainfall & Drought ── */
         rain_spi3: {
           label: "SPI, 3-month", group: "🌧️ Rainfall & Drought", dec: 2, status: "Derived", flag: -1, lines: [-1, -1.5, -2],
           note: "Standardised Precipitation Index (CHIRPS, 1991-2020 baseline). Negative = drier.",
-          stops: [[-2.5, "#8c510a"], [-1.5, "#d8b365"], [0, "#f5f5f5"], [1.5, "#5ab4ac"], [2.5, "#01665e"]],
+          stops: [[-2.5, "#8f4637"], [-1.5, "#c28c5c"], [0, "#f2ead4"], [1.5, "#9eae8b"], [2.5, "#547b68"]],
           classes: [[-2, "Extremely dry"], [-1.5, "Severely dry"], [-1, "Moderately dry"], [1e9, "Near normal or wetter"]],
         },
         rain_pon3: {
@@ -2173,13 +2530,36 @@
       <span><button id="play" class="mini" type="button">Play</button> <button id="latest" class="mini" type="button">Latest</button></span></div>
       <div class="legend" id="legend"></div><div class="lg"><span id="lgMin"></span><span id="lgMax"></span></div>
       <p id="lgTag" style="font-size:12px;color:var(--muted);margin:6px 0 0"></p></div>`;
-        $("kpis").innerHTML = "";
+        metricNotice("Loading indicator data", "Summary values will appear when the selected observations are available.");
         $("dock").innerHTML = `
     <div><div class="dh"><h2 id="trH">Trend</h2><select id="trR" aria-label="Range"><option value="1">1 year</option><option value="3" selected>3 years</option><option value="99">All</option></select></div><div class="cv"><canvas id="tr"></canvas></div></div>
     <div><div class="dh"><h2 id="rkH">Ranking</h2></div><div class="cv"><canvas id="rk"></canvas></div></div>
     <div><div class="dh"><h2>Heatmap: wards over time</h2><small id="hmI" style="color:var(--muted)"></small></div><div class="cv"><canvas id="hm" aria-label="Ward indicator heatmap"></canvas></div></div>`;
         if (hasChart()) Chart.defaults.font.family = '"Atkinson Hyperlegible",system-ui,sans-serif';
         $("indSel").onchange = (e) => setInd(e.target.value);
+        $("kpis").onclick = (e) => {
+          const metric = e.target.closest("[data-kpi-action]");
+          if (!metric) return;
+          const action = metric.dataset.kpiAction;
+          if (action === "analysis") {
+            $("analysis").scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (action === "explore") {
+            const drawer = $("exploreControls");
+            drawer.open = true;
+            document.querySelector(".explore-toggle").setAttribute("aria-expanded", "true");
+            drawer.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (action === "water") {
+            setWaterPointsVisible(true);
+            $("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (action === "lowest" || action === "flagged") {
+            const ward = find("wards", metric.dataset.code);
+            if (ward) {
+              if (S.level !== "wards") setLevel("wards");
+              select("wards", ward.id);
+              $("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        };
         $("indT").oninput = (e) => {
           X.p = +e.target.value;
           refresh();
@@ -2220,7 +2600,7 @@
           $("chartStatus").textContent = "Choose an indicator to populate the trend, ranking, and ward heatmap.";
           note.textContent = "";
           ctl.hidden = true;
-          $("kpis").innerHTML = "";
+          metricNotice("Choose an indicator", "Open Map controls and choose a measure to see the summary metrics.");
           showDock(false);
           refresh();
           return;
@@ -2233,7 +2613,7 @@
           ctl.hidden = true;
           X.ind = "";
           $("indSel").value = "";
-          $("kpis").innerHTML = "";
+          metricNotice("Metrics unavailable", "Indicator data could not be loaded. Check the dashboard API connection.");
           showDock(false);
           refresh();
           return;
@@ -2242,6 +2622,7 @@
           $("chartStatus").textContent = "No indicator values are available for this selection yet.";
           note.textContent = "No data yet. Run: python manage.py update_indicators";
           ctl.hidden = true;
+          metricNotice("No indicator data", "There are no valid observations for this selection and period. Missing values are left unavailable.");
           showDock(false);
           refresh();
           return;
@@ -2283,33 +2664,69 @@
           trend();
         }
       }
+      function metricNotice(title, message) {
+        $("kpis").innerHTML = `<div class="metric-notice"><strong>${esc(title)}</strong><p>${esc(message)}</p></div>`;
+      }
       function kpis() {
         const D = cur(),
           I = IND[X.ind],
           p = X.p,
           w = valsAt("wards", p);
-        const c = valsAt("counties", p).values().next().value || {},
-          pc = p > 0 ? valsAt("counties", p - 1).values().next().value || {} : {};
-        const arr = S.feats.wards
+        const selected = S.sel ? S.feats[S.sel.level][S.sel.id] : null;
+        const focus = selected
+          ? { level: S.sel.level, code: selected.n.code, name: selected.n.name }
+          : S.constFocus
+            ? { level: "constituencies", code: S.constFocus, name: (find("constituencies", S.constFocus) || {}).n?.name || "Selected constituency" }
+            : { level: "counties", code: S.feats.counties[0]?.n.code, name: S.feats.counties[0]?.n.name || "County" };
+        const c = valsAt(focus.level, p).get(focus.code) || {},
+          pc = p > 0 ? valsAt(focus.level, p - 1).get(focus.code) || {} : {};
+        const focusWards = focus.level === "wards"
+          ? S.feats.wards.filter((f) => f.n.code === focus.code)
+          : focus.level === "constituencies"
+            ? S.feats.wards.filter((f) => f.n.parent === focus.code)
+            : S.feats.wards;
+        const arr = focusWards
           .map((f) => ({ f, v: (w.get(f.n.code) || {}).v }))
           .filter((o) => o.v != null)
           .sort((a, b) => a.v - b.v);
-        const delta = c.v != null && pc.v != null ? c.v - pc.v : null,
-          n = S.feats.wards.length;
-        const card = (t, big, sub) => `<div class="kpi"><small>${esc(t)}</small><b>${esc(big)}</b><small>${sub}</small></div>`;
+        const delta = c.v != null && pc.v != null ? c.v - pc.v : null;
+        const water = S.water.filter((feature) => {
+          if (focus.level === "counties") return true;
+          const wardCode = feature.properties?.ward;
+          if (!wardCode) return false;
+          const ward = find("wards", wardCode);
+          return focus.level === "wards" ? wardCode === focus.code : !!ward && ward.n.parent === focus.code;
+        });
+        const verified = water.filter((feature) => feature.properties?.status === "verified").length;
+        const coverage = focusWards.length ? Math.round((arr.length / focusWards.length) * 100) : null;
+        const below = I.flag == null ? null : arr.filter((o) => o.v < I.flag);
+        const card = (t, big, sub, action = "", code = "") => {
+          const content = `<small>${esc(t)}</small><b>${esc(big)}</b><small>${sub}</small>`;
+          return action
+            ? `<button type="button" class="kpi" data-kpi-action="${action}" data-code="${esc(code)}" aria-label="${esc(t)}: ${esc(big)}">${content}</button>`
+            : `<div class="kpi">${content}</div>`;
+        };
+        const belowLabel = below == null ? "Ward data gaps" : "Wards below reference";
+        const belowValue = below == null ? (focusWards.length - arr.length) + " of " + focusWards.length : below.length + " of " + arr.length;
+        const belowSub = below == null ? "No threshold configured for this indicator" : "Values below " + I.flag + " · illustrative reference";
+        const waterRate = water.length ? Math.round((verified / water.length) * 100) + "%" : "n/a";
+        const waterLabel = water.length ? verified + " verified of " + water.length + " mapped" : "No mapped points in this area";
+        const periodDelta = delta == null ? "n/a" : (delta > 0 ? "+" : "") + delta.toFixed(I.dec || 1);
+        $("mapTitle").textContent = "Conditions across " + focus.name;
+        $("observationDate").textContent = "Data period · " + D.periods[p];
+        $("contextIndicator").textContent = I.label;
+        $("contextPeriod").textContent = D.periods[p] + " · " + I.status;
+        const indicatorCards =
+          card("Area mean · " + I.label, fmt(X.ind, c.v), esc(klass(X.ind, c.v) || I.status) + " · " + esc(D.periods[p]), "analysis") +
+          card(belowLabel, belowValue, esc(belowSub), below != null && below.length ? "flagged" : "explore", below?.[0]?.f.n.code || "") +
+          card("Lowest ward", arr.length ? fmt(X.ind, arr[0].v) : "n/a", arr.length ? esc(arr[0].f.n.name) : "No valid data", arr.length ? "lowest" : "", arr[0]?.f.n.code || "");
+        const dataCards =
+          card("Ward reporting", coverage == null ? "n/a" : coverage + "%", arr.length + " of " + focusWards.length + " wards with valid values", "explore") +
+          card("Water points verified", waterRate, esc(waterLabel) + " · verified status only", "water") +
+          card("Change since previous period", periodDelta, esc(focus.name) + " mean · " + esc(D.periods[p]) + " vs prior period", "analysis");
         $("kpis").innerHTML =
-          card(`County mean · ${I.label}`, fmt(X.ind, c.v), `${esc(klass(X.ind, c.v) || I.status)} · period ${esc(D.periods[p])}`) +
-          card(
-            I.flag != null ? `Wards below ${I.flag}` : "Wards with valid data",
-            I.flag != null ? `${arr.filter((o) => o.v < I.flag).length} of ${arr.length}` : `${arr.length} of ${n}`,
-            arr.length < n ? `${n - arr.length} ward(s) without valid data` : "All wards reporting",
-          ) +
-          card("Lowest ward", arr.length ? fmt(X.ind, arr[0].v) : "n/a", arr.length ? esc(arr[0].f.n.name) : "no data") +
-          card(
-            "Change vs previous period",
-            delta == null ? "n/a" : (delta > 0 ? "+" : "") + delta.toFixed(I.dec + (I.dec ? 0 : 1)),
-            "county mean · " + I.status,
-          );
+          `<section class="metric-group"><div class="metric-group-head"><h2>Indicator status</h2><span>${esc(focus.name)} · ${esc(I.label)} · ${esc(D.periods[p])}</span></div><div class="metric-grid">${indicatorCards}</div></section>` +
+          `<section class="metric-group"><div class="metric-group-head"><h2>Coverage and water points</h2><span>Reporting and verification</span></div><div class="metric-grid">${dataCards}</div></section>`;
       }
       function rank() {
         const I = IND[X.ind],
@@ -2620,10 +3037,10 @@
 
       /* VCI class colours (mirror pixel_store.py DEFAULT_COLORS) */
       const VCI_CLASSES = [
-        { name: "Emergency", range: "< 20",      rgba: [127,  29,  29, 255] },
-        { name: "Alarm",     range: "20 – < 35", rgba: [220,  38,  38, 255] },
-        { name: "Alert",     range: "35 – < 50", rgba: [245, 158,  11, 255] },
-        { name: "Normal",    range: "≥ 50",      rgba: [ 22, 163,  74, 255] },
+          { name: "Emergency", range: "< 20",      rgba: [143,  70,  55, 255] },
+        { name: "Alarm",     range: "20 – < 35", rgba: [182,  94,  59, 255] },
+        { name: "Alert",     range: "35 – < 50", rgba: [207, 154, 104, 255] },
+        { name: "Normal",    range: "≥ 50",      rgba: [ 82, 120,  77, 255] },
       ];
 
       function pixErr(msg) {
